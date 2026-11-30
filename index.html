@@ -4,90 +4,84 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e11d74"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="แพลนทริป"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes">
-<script src="config.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
-:root{--bg:#fff7f9;--card:#fff;--tx:#2a1a20;--mu:#8a6d77;--bd:#f3d9e1;--ac:#e11d74;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#181115;--card:#241a1f;--tx:#f6e9ee;--mu:#b498a3;--bd:#3a2a32;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#181115;--card:#241a1f;--tx:#f6e9ee;--mu:#b498a3;--bd:#3a2a32;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Sarabun","Noto Sans Thai",system-ui,sans-serif;padding-bottom:70px}
-header{padding:16px;background:var(--ac);color:#fff;display:flex;gap:10px;align-items:center}
-header h1{font-size:19px;margin:0;flex:1}header small{opacity:.9;display:block;font-weight:400;font-size:12px}
-.big{font-size:30px}.wrap{max-width:720px;margin:0 auto;padding:12px}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;overflow-x:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;min-width:62px;border:0;background:none;color:var(--mu);padding:8px 4px;font:inherit;font-size:11px}
-nav button.on{color:var(--ac);font-weight:700}nav b{display:block;font-size:19px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0}
-input,select,textarea,button{font:inherit;color:var(--tx)}
-input,select,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;width:100%;min-width:0}
-.row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}.row>*{flex:1}.row>.s{flex:0 0 auto}
-.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:7px 12px}.ghost{background:none;border:1px solid var(--bd);color:var(--mu);border-radius:8px;padding:4px 8px}
-.it{border-left:3px solid var(--ac);padding-left:8px;margin:8px 0;background:var(--bg);border-radius:8px;padding:6px 8px 6px 10px}
-.mu{color:var(--mu);font-size:13px}h3{margin:6px 0}.tot{font-size:22px;font-weight:700;color:var(--ac)}
-.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);margin:2px;font-size:13px}
-.done input.t{text-decoration:line-through;opacity:.6}.sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:inline-block;margin:2px}
-#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}#bar button:disabled{opacity:.45}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
-:root{--ac2:color-mix(in srgb,var(--ac),#22d3ee 55%);--bg:#eef1fb;--card:rgba(255,255,255,.62);--tx:#101528;--mu:#5d6788;--bd:rgba(120,130,200,.28);--glow:color-mix(in srgb,var(--ac) 38%,transparent)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#060a18;--card:rgba(18,24,48,.62);--tx:#e8ecff;--mu:#8e9ac4;--bd:rgba(130,150,255,.22)}}
-:root[data-theme=dark]{--bg:#060a18;--card:rgba(18,24,48,.62);--tx:#e8ecff;--mu:#8e9ac4;--bd:rgba(130,150,255,.22)}
-#st{display:none}
-body{font-family:"Prompt","Sarabun","Noto Sans Thai",system-ui,sans-serif;background-color:var(--bg);background-image:radial-gradient(60vmax 60vmax at 8% -10%,color-mix(in srgb,var(--ac) 40%,transparent),transparent 60%),radial-gradient(50vmax 50vmax at 100% 25%,color-mix(in srgb,#22d3ee 28%,transparent),transparent 60%),radial-gradient(45vmax 45vmax at 35% 110%,color-mix(in srgb,#8b5cf6 32%,transparent),transparent 60%);background-attachment:fixed;padding-bottom:100px}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:44px 44px;opacity:.4;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 75%)}
-header{margin:10px;border-radius:24px;padding:18px;background:linear-gradient(120deg,var(--ac),var(--ac2),#8b5cf6,var(--ac));background-size:300% 100%;animation:flow 12s linear infinite;box-shadow:0 12px 40px var(--glow),inset 0 1px 0 #fff6;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#fff4 50%,transparent 70%);transform:translateX(-100%);animation:sheen 6s ease-in-out infinite}
-header>*{position:relative;z-index:1}header h1{font-weight:700;letter-spacing:.3px;text-shadow:0 2px 14px #0005}
-.big{animation:fl 3.5s ease-in-out infinite;filter:drop-shadow(0 4px 10px #0006)}
-@keyframes flow{to{background-position:300% 0}}@keyframes sheen{60%,100%{transform:translateX(100%)}}@keyframes fl{50%{transform:translateY(-5px) rotate(-6deg)}}@keyframes up{from{opacity:0;transform:translateY(14px) scale(.98)}}
-#bar{margin:0 10px;border-radius:18px;border:1px solid var(--bd);background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);top:calc(env(safe-area-inset-top,0px) + 6px);box-shadow:0 8px 30px #0003}
-.card{background:var(--card);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--bd);border-radius:20px;box-shadow:0 8px 30px #0002,inset 0 1px 0 #fff3;transition:transform .2s,box-shadow .2s}
-.card:hover{transform:translateY(-2px);box-shadow:0 14px 40px var(--glow),inset 0 1px 0 #fff4}
-#app.in .card{animation:up .5s cubic-bezier(.2,.8,.2,1) both}#app.in .card:nth-child(2){animation-delay:.05s}#app.in .card:nth-child(3){animation-delay:.1s}#app.in .card:nth-child(n+4){animation-delay:.15s}
-input,select,textarea{background:color-mix(in srgb,var(--bg) 65%,transparent);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;transition:border-color .2s,box-shadow .2s}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--glow)}
-input[type=checkbox]{accent-color:var(--ac)}
-.btn{background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:12px;padding:9px 16px;font-weight:600;box-shadow:0 6px 22px var(--glow),inset 0 1px 0 #fff5;transition:transform .15s,filter .15s,box-shadow .15s;cursor:pointer}
-.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.95)}
-.ghost{border-radius:10px;background:color-mix(in srgb,var(--card) 80%,transparent);transition:.15s;cursor:pointer}.ghost:hover{border-color:var(--ac);color:var(--ac);box-shadow:0 0 14px var(--glow)}
-.it{position:relative;border:1px solid var(--bd);border-left:1px solid var(--bd);border-radius:14px;background:color-mix(in srgb,var(--bg) 55%,transparent);padding:8px 10px 8px 14px}
-.it::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:linear-gradient(var(--ac),var(--ac2));box-shadow:0 0 12px var(--ac)}
-.tot{font-size:32px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px var(--glow))}
-.chip{background:color-mix(in srgb,var(--ac) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
-.sw{cursor:pointer;transition:.2s;box-shadow:0 0 0 2px var(--bd)}.sw:hover{transform:scale(1.25)}
-nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:700px;margin:0 auto;padding:4px;border:1px solid var(--bd);border-radius:24px;background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 12px 40px #0005,inset 0 1px 0 #fff2}
-nav button{border-radius:18px;margin:0 2px;transition:.25s;cursor:pointer}nav button b{transition:transform .25s}
-nav button.on{color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 4px 18px var(--glow)}nav button.on b{transform:scale(1.18) translateY(-1px)}
+:root{--bg:#f7f6f9;--card:#fff;--tx:#17141f;--mu:#8a8696;--bd:#ebe8f0;--bd2:#d9d5e2;--soft:color-mix(in srgb,var(--ac) 11%,transparent);--sh:0 1px 2px #1a102308,0 8px 24px #1a102310;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0c12;--card:#17151e;--tx:#f2f0f7;--mu:#8f8aa0;--bd:#26232f;--bd2:#34303f;--sh:0 1px 2px #0006,0 8px 24px #0005;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d0c12;--card:#17151e;--tx:#f2f0f7;--mu:#8f8aa0;--bd:#26232f;--bd2:#34303f;--sh:0 1px 2px #0006,0 8px 24px #0005;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font:15px/1.5 "Prompt","Sarabun","Noto Sans Thai",system-ui,sans-serif;color:var(--tx);background:var(--bg) radial-gradient(70vmax 36vmax at 50% -8%,color-mix(in srgb,var(--ac) 13%,transparent),transparent) no-repeat;padding-bottom:112px;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{display:flex;align-items:center;gap:12px;padding:16px 16px 6px;max-width:720px;margin:0 auto}
+header h1{font-size:22px;font-weight:600;margin:0;flex:1;letter-spacing:-.2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.big{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--soft);color:var(--ac);font-size:22px;flex:none}
+#me{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);padding:4px 11px 4px 4px;border-radius:99px;background:var(--card);border:1px solid var(--bd)}
+#me i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:var(--ac)}
+header .ghost{width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center}#st{display:none}
+#bar{max-width:720px;margin:0 auto;padding:2px 20px 0;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu)}
+#bar .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex:none}#bar.busy .dot{background:#f59e0b;animation:pulse 1s infinite}#bar small{margin-left:auto;font-size:12px}
+#trips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;max-width:720px;margin:0 auto;scrollbar-width:none}#trips::-webkit-scrollbar{display:none}
+button{font:inherit;color:var(--tx);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.chipb{flex:none;border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:7px 14px;font-size:13.5px;white-space:nowrap;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .25s,color .25s,border-color .25s}
+.chipb:active{transform:scale(.93)}.chipb.on{background:var(--ac);color:#fff;border-color:var(--ac)}.chipb.add{border-style:dashed;color:var(--mu)}
+.wrap{max-width:720px;margin:0 auto;padding:10px 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px;margin:10px 0;box-shadow:var(--sh)}
+#app.in .card,#app.in .mini,#app.in .mem,#app.in .seg{animation:up .5s cubic-bezier(.2,.8,.2,1) both}#app.in>:nth-child(2){animation-delay:.04s}#app.in>:nth-child(3){animation-delay:.08s}#app.in>:nth-child(n+4){animation-delay:.12s}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid transparent;border-radius:12px;padding:9px 11px;width:100%;min-width:0;transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);background:var(--card);box-shadow:0 0 0 4px var(--soft)}
+::placeholder{color:var(--mu);opacity:.7}label.mu{display:block}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px!important;height:22px;padding:0;border-radius:8px;border:1.6px solid var(--bd2);display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s,transform .2s cubic-bezier(.34,1.56,.64,1)}
+input[type=checkbox]:active{transform:scale(.85)}input[type=checkbox]:checked{background:var(--ac);border-color:var(--ac)}
+input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);animation:tick .3s}
+.row{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}.row>*{flex:1}.row>.s{flex:0 0 auto}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 32%,transparent);transition:transform .18s cubic-bezier(.34,1.56,.64,1),filter .2s}
+.btn:active{transform:scale(.94)}.btn:disabled{opacity:.5}.wide{width:100%;margin-top:6px}
+.ghost{background:var(--card);border:1px solid var(--bd);color:var(--mu);border-radius:12px;padding:6px 10px;text-decoration:none;display:inline-grid;place-items:center;transition:transform .18s cubic-bezier(.34,1.56,.64,1),color .2s,border-color .2s}
+.ghost:active{transform:scale(.88);color:var(--ac);border-color:var(--ac)}.ghost:disabled{opacity:.35}
+.endb{margin-left:6px;border-color:var(--ac);color:var(--ac)}.lnk{background:none;border:0;color:var(--ac);padding:8px 4px;font-size:13px}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+.mu{color:var(--mu);font-size:13px}h3{margin:4px 0 8px;font-weight:600}.tot{font-size:32px;font-weight:700;letter-spacing:-.5px;color:var(--ac)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ac);font-size:12.5px;margin:4px 4px 0 0;font-weight:500}
+.it{position:relative;margin:8px 0;padding:10px 12px 10px 17px;border-radius:16px;background:var(--bg)}.it::before{content:"";position:absolute;left:7px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--ac);opacity:.7}.it input{background:var(--card)}
+.mini{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.mini:active{transform:scale(.98)}
+.mini .ic{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--soft);color:var(--ac)}.mini .ic .i{width:22px;height:22px}
+.mini .mb{flex:1;min-width:0}.mini .mb b,.mini .mb .mu{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mini .mr{flex:none;display:flex;gap:6px;align-items:center;font-weight:600}.mini.done b{text-decoration:line-through;opacity:.5}
+.done input.t{text-decoration:line-through;opacity:.55}
+.seg{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:16px;margin:4px 0 8px}
+.seg button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:0;background:none;color:var(--mu);border-radius:12px;font-size:11px;transition:background .25s,color .25s,transform .2s cubic-bezier(.34,1.56,.64,1)}.seg button:active{transform:scale(.93)}
+.seg button.on{background:var(--ac);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 32%,transparent)}.seg .i{width:20px;height:20px}
+.mem{margin:12px 0;border-radius:22px;padding:18px 16px 16px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);position:relative;overflow:hidden}
+.mem::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--c)}.mem .mc{display:flex;gap:12px;align-items:center}
+.mem .me{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);flex:none}.mem .me .i{width:28px;height:28px;stroke-width:1.6}.mem .mc b{font-size:17px}
+.mem .ms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.mem .ms div{text-align:center;padding:8px 2px;border-radius:14px;background:var(--bg)}.mem .ms b{display:block;font-size:14px}.mem .ms span{font-size:11px;color:var(--mu)}
+.sw{width:28px;height:28px;border-radius:50%;display:inline-block;margin:3px;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--bd)}.sw:active{transform:scale(.8)}
+.picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}
+.pk{aspect-ratio:1;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--mu);display:grid;place-items:center;font-size:22px;padding:0;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}.pk:active{transform:scale(.85)}.pk.on{background:var(--ac);color:#fff;border-color:var(--ac);transform:scale(1.06)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--bd);box-shadow:0 10px 30px #1a102322;z-index:20}
+#nav{display:flex;position:relative;z-index:1;overflow-x:auto;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}
+#nav button{flex:1 0 auto;min-width:46px;border:0;background:none;color:var(--mu);padding:7px 5px 5px;font-size:10px;border-radius:20px;transition:color .25s;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap}
+#nav button b{display:block;font-size:0;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}#nav .i{width:22px;height:22px;stroke-width:1.6}
+#nav button.on{color:var(--ac);font-weight:600}#nav button.on .i{fill:color-mix(in srgb,var(--ac) 16%,transparent);stroke-width:2}
+#nav b.pop{animation:navpop .45s}nav .ind{position:absolute;left:6px;top:6px;bottom:6px;width:0;border-radius:20px;background:var(--soft);transition:transform .38s cubic-bezier(.34,1.3,.64,1),width .38s;z-index:0}
+.ov{position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.sheet{width:100%;max-width:360px;text-align:center;padding:24px 20px;animation:up .5s cubic-bezier(.2,.8,.2,1)}.sheet input{margin:6px 0;text-align:left}
+.logo{width:64px;height:64px;margin:0 auto 8px;border-radius:22px;display:grid;place-items:center;background:var(--soft);color:var(--ac)}.logo .i{width:30px;height:30px}.err{color:#e5484d;font-size:13px;min-height:18px;margin:4px 0}
+.i{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i.f{fill:currentColor;color:#ff4d79}.chipb .i{margin-right:3px}.big .i{width:24px;height:24px}
+@keyframes up{from{opacity:0;transform:translateY(14px) scale(.98)}}@keyframes rip{to{transform:scale(1);opacity:0}}@keyframes pulse{50%{opacity:.35}}
+@keyframes navpop{40%{transform:translateY(-5px) scale(1.2)}}@keyframes tick{from{opacity:0;transform:rotate(45deg) translate(-1px,-1px) scale(.3)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#trips{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 2px;max-width:720px;margin:0 auto;scrollbar-width:none}#trips::-webkit-scrollbar{display:none}
-.chipb{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--tx);border-radius:99px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer;transition:.2s;white-space:nowrap}
-.chipb.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 4px 18px var(--glow);font-weight:600}.chipb.add{border-style:dashed;color:var(--ac)}
-.mini{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px 12px 10px 16px;border-radius:18px;border:1px solid var(--bd);background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 22px #0002;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.mini::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--ac),var(--ac2));box-shadow:0 0 14px var(--ac)}
-.mini:hover{transform:translateY(-2px);box-shadow:0 12px 32px var(--glow)}
-.mini .ic{flex:0 0 auto;min-width:46px;height:46px;padding:0 6px;border-radius:14px;display:grid;place-items:center;font-size:17px;font-weight:700;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac2) 22%,transparent));border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
-.mini .mb{flex:1;min-width:0}.mini .mb b,.mini .mb .mu{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini .mr{flex:0 0 auto;display:flex;gap:6px;align-items:center;font-weight:700}.mini.done b{text-decoration:line-through;opacity:.6}
-.mem{margin:12px 0;border-radius:24px;padding:16px;position:relative;overflow:hidden;border:1px solid var(--bd);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 60%),var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 36px #0003,inset 0 1px 0 #fff3}
-.mem::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(var(--c),transparent 70%);opacity:.5;pointer-events:none}
-.mem .mc,.mem .ms,.mem .row{position:relative;z-index:1}.mem .mc{display:flex;gap:12px;align-items:center}.mem .me{font-size:42px;filter:drop-shadow(0 4px 12px var(--c))}.mem .mc b{font-size:18px}
-.mem .ms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.mem .ms div{text-align:center;padding:8px 2px;border-radius:14px;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--bd)}.mem .ms b{display:block;font-size:14px}.mem .ms span{font-size:11px;color:var(--mu)}
-.endb{border-color:var(--ac);color:var(--ac);margin-left:6px}
-.i{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.i.f{fill:currentColor;color:#ff4d79;filter:drop-shadow(0 0 6px #ff4d7977)}
-nav b .i{width:24px;height:24px;stroke-width:1.7}.mini .ic .i{width:22px;height:22px;color:var(--ac)}.mem .me .i{width:44px;height:44px;color:var(--c);stroke-width:1.5}.big .i{width:34px;height:34px;color:#fff}
-.picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}.pk{aspect-ratio:1;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--mu);cursor:pointer;display:grid;place-items:center;font-size:22px;padding:0;transition:.2s}.pk.on{color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 4px 16px var(--glow);border-color:transparent}
-.chipb .i{margin-right:3px}
 </style></head><body>
-<header><span class="big" id="em"></span><h1 id="ti"></h1><span id="st" class="mu" style="color:#fff"></span><button class="ghost" style="color:#fff;border-color:#fff8" data-a="set">⚙️</button></header>
+<header><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
-<nav id="nav"></nav>
+<nav><i class="ind"></i><div id="nav"></div></nav>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S={meta:{title:'ทริปของเรา',emoji:'✈️',color:'#e11d74',a:'ฉัน',b:'แฟน',rates:{JPY:0.24,USD:35}},plan:[],budget:[],list:[],book:[],wish:[],diary:[]};
-const KEYS=Object.keys(S),TABS=[['plan','🗓','แผน'],['budget','💰','งบ'],['list','✅','เตรียม'],['book','🏨','จอง'],['wish','💖','อยากไป'],['fx','💱','แปลงเงิน'],['sum','📔','ไดอารี่'],['mem','🏆','ความทรงจำ']];
-const T={day:()=>({date:'',items:[]}),item:()=>({time:'',place:'',note:'',map:''}),budget:()=>({desc:'',cat:'🍜 กิน',amt:0,cur:'THB',by:'a',sp:'h'}),list:()=>({text:'',own:'a',done:false}),book:()=>({type:'✈️ เที่ยวบิน',title:'',ref:'',inAt:'',outAt:''}),wish:()=>({name:'',a:false,b:false}),diary:()=>({date:'',text:''})};
+let S={meta:{title:'ทริปของเรา',emoji:'✈️',color:'#e11d74',a:'ไอซ์',b:'พลอย',rates:{JPY:0.24,USD:35}},plan:[],budget:[],list:[],book:[],wish:[],diary:[]};
+const KEYS=Object.keys(S),TABS=[['plan','🗓','แผน'],['budget','💰','งบ'],['list','✅','เตรียม'],['book','🎟','จอง'],['wish','💖','อยากไป'],['sum','📔','ไดอารี่'],['mem','🏆','ความทรงจำ']];
+const T={day:()=>({date:'',items:[]}),item:()=>({time:'',place:'',note:'',map:''}),budget:()=>({desc:'',cat:'🍜 กิน',amt:0,cur:'THB',by:ME.k,sp:'h'}),list:()=>({text:'',own:'a',done:false}),book:()=>({type:'✈️ เที่ยวบิน',title:'',ref:'',inAt:'',outAt:''}),wish:()=>({name:'',a:false,b:false}),diary:()=>({date:'',text:''})};
 const CATS=['🏨 ที่พัก','🚆 เดินทาง','🍜 กิน','🛍 ช้อป','🎟 กิจกรรม','อื่นๆ'],BT=['✈️ เที่ยวบิน','🏨 โรงแรม','🚗 รถ','🎟 ตั๋ว/อื่นๆ'];
-let tab='plan',db=null,tmr=null,live=false;
+let ME={k:'a',email:'',name:'ไอซ์'},bsub='flight',tab='plan',db=null,tmr=null,live=false;
 const DEF=JSON.parse(JSON.stringify(S));
 let TR=[{id:'t1',title:'ทริปของเรา',emoji:'✈️'}],cur='t1',unsubs=[];
 try{const x=localStorage.getItem('tp_trips');if(x)TR=JSON.parse(x);cur=localStorage.getItem('tp_cur')||TR[0].id;if(!TR.some(t=>t.id==cur))cur=TR[0].id}catch(e){}
@@ -101,25 +95,30 @@ function sub(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];if(!db)return;c
  [...KEYS.map(k=>[k,docId(k)]),['trips','trips']].forEach(([k,id])=>unsubs.push(db.doc('trip/'+id).onSnapshot(s=>{
   if(s.fromCache===false){live=true;clearTimeout(tmr)}
   if(id0!==cur&&k!=='trips')return;
-  if(s.exists){const v=JSON.parse(JSON.stringify(s.data().v));ts[id]=s.data().t||0;
+  if(s.exists){const v=JSON.parse(JSON.stringify(s.data().v));ts[id]=s.data().t||0;bys[id]=s.data().by||'';
    if(!dirty.has(id)){let ch=false;
     if(k==='trips'){if(JSON.stringify(v)!==JSON.stringify(TR)){TR=v;ch=true;try{localStorage.setItem('tp_trips',JSON.stringify(v))}catch(e){}if(!TR.some(t=>t.id===cur)){cur=TR[0].id;loadTrip();sub();render();return}}}
     else if(JSON.stringify(v)!==JSON.stringify(S[k])){S[k]=v;ch=true;try{localStorage.setItem('tp_'+id,JSON.stringify(v))}catch(e){}}
     if(ch)softRender()}}
   else if(live&&!dirty.has(id)){if(k==='trips'){if(TR.length>1)dirty.add(id)}else if(Array.isArray(S[k])&&S[k].length)dirty.add(id)}
   bar()},()=>{})))}
-const nm=x=>x==='a'?S.meta.a:x==='b'?S.meta.b:'ร่วม',rate=c=>c==='THB'?1:(+S.meta.rates[c]||0),thb=e=>(+e.amt||0)*rate(e.cur),fm=n=>Math.round(n).toLocaleString('th-TH');
+const nm=x=>x==='a'?'ไอซ์':x==='b'?'พลอย':'ร่วม',rate=c=>c==='THB'?1:(+S.meta.rates[c]||0),thb=e=>(+e.amt||0)*rate(e.cur),fm=n=>Math.round(n).toLocaleString('th-TH');
 function path(p){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];return[o,a[a.length-1]]}
 function save(k){const id=docId(k),val=k==='trips'?TR:S[k];try{localStorage.setItem('tp_'+id,JSON.stringify(val))}catch(e){}
- dirty.add(id);try{localStorage.setItem('tp_dirty',JSON.stringify([...dirty]))}catch(e){}render()}
-let dirty=new Set(),ts={},lastLocal=0,saving=false;
-try{JSON.parse(localStorage.getItem('tp_dirty')||'[]').forEach(k=>dirty.add(k));lastLocal=+localStorage.getItem('tp_ls')||0}catch(e){}
-function bar(){const l=Math.max(lastLocal,...Object.values(ts),0),d=dirty.size;$('#bar').innerHTML=`<button class="btn" data-a="commit"${saving||!d?' disabled':''}>${saving?'กำลังบันทึก...':'💾 บันทึกข้อมูล'}</button><span style="text-align:right">${d?'⚠️ มีการแก้ไขที่ยังไม่ได้บันทึก<br>':''}<small class="mu">บันทึกครั้งล่าสุด: ${l?new Date(l).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'ยังไม่เคยบันทึก'}</small></span>`}
+ dirty.add(id);try{localStorage.setItem('tp_dirty',JSON.stringify([...dirty]))}catch(e){}render();autoSave()}
+let dirty=new Set(),ts={},bys={},lastBy='',aT=null,lastLocal=0,saving=false;
+try{JSON.parse(localStorage.getItem('tp_dirty')||'[]').forEach(k=>dirty.add(k));lastLocal=+localStorage.getItem('tp_ls')||0;lastBy=localStorage.getItem('tp_lb')||''}catch(e){}
+function bar(){let l=lastLocal,w=lastBy;Object.keys(ts).forEach(i=>{if(ts[i]>l){l=ts[i];w=bys[i]||''}});
+ const off=!navigator.onLine,busy=!!(saving||dirty.size),nw=w==='a'?'ไอซ์':w==='b'?'พลอย':'',
+ tm=l?new Date(l).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'ยังไม่เคยบันทึก';
+ $('#bar').className=busy?'busy':'';$('#bar').innerHTML=`<span class="dot"></span><span>บันทึกล่าสุด ${tm}${nw?' · '+nw:''}</span><small>${off?'ออฟไลน์':busy?'กำลังบันทึก…':''}</small>`}
 async function commit(){if(saving||!dirty.size)return;saving=true;bar();const t=Date.now();let ok=true;
- if(db){for(const k of [...dirty]){try{const raw=localStorage.getItem('tp_'+k);if(raw)await db.doc('trip/'+k).set({v:JSON.parse(raw),t});ts[k]=t;dirty.delete(k)}catch(e){ok=false}}}else dirty.clear();
- if(ok){lastLocal=t;try{localStorage.setItem('tp_ls',t)}catch(e){}}
+ if(db){for(const k of [...dirty]){try{const raw=localStorage.getItem('tp_'+k);if(raw)await db.doc('trip/'+k).set({v:JSON.parse(raw),t,by:ME.k,em:ME.email});ts[k]=t;bys[k]=ME.k;dirty.delete(k)}catch(e){ok=false}}}else dirty.clear();
+ if(ok){lastLocal=t;lastBy=ME.k;try{localStorage.setItem('tp_ls',t);localStorage.setItem('tp_lb',ME.k)}catch(e){}}
  try{localStorage.setItem('tp_dirty',JSON.stringify([...dirty]))}catch(e){}
- saving=false;bar();if(!ok)$('#bar span').innerHTML='⚠️ บันทึกไม่สำเร็จบางส่วน กดบันทึกอีกครั้ง'}
+ saving=false;bar();if(dirty.size)setTimeout(commit,ok?300:5000)}
+function autoSave(){clearTimeout(aT);aT=setTimeout(commit,700)}
+addEventListener('online',()=>{bar();autoSave()});addEventListener('offline',bar);
 addEventListener('beforeunload',e=>{if(dirty.size){e.preventDefault();e.returnValue=''}});
 function opts(a,v){return a.map(x=>`<option value="${esc(x)}"${x==v?' selected':''}>${esc(x)}</option>`).join('')}
 function f(p,ph,ex=''){const[o,k]=path(p);return`<input data-p="${p}" placeholder="${ph}" value="${esc(o[k])}" ${ex}>`}
@@ -148,15 +147,22 @@ budget(){const tot=S.budget.reduce((s,e)=>s+thb(e),0),paid={a:0,b:0},share={a:0,
  const bal=paid.a-share.a,who=Math.abs(bal)<1?'หายกันพอดี 🎉':bal>0?`${nm('b')} ต้องโอนให้ ${nm('a')} ${fm(bal)} บาท`:`${nm('a')} ต้องโอนให้ ${nm('b')} ${fm(-bal)} บาท`;
  return`<div class="card"><div class="mu">ยอดรวมทั้งหมด</div><div class="tot">฿${fm(tot)}</div>${Object.entries(cat).map(([c,v])=>`<span class="chip">${esc(c)} ฿${fm(v)}</span>`).join('')}
  <p class="mu">${nm('a')} จ่ายไป ฿${fm(paid.a)} · ${nm('b')} จ่ายไป ฿${fm(paid.b)}</p></div>`+
- S.budget.map((e,i)=>e.ok?mini(`budget.${i}`,e.cat.includes(' ')?e.cat.split(' ')[0]:'💳',esc(e.desc||'(ไม่มีชื่อ)'),`${esc(nm(e.by))} จ่าย · ${e.sp=='h'?'หารครึ่ง':'ของ '+esc(nm(e.sp))}${e.cur!='THB'?' · '+fm(e.amt)+' '+esc(e.cur):''}`,`฿${fm(thb(e))}`):`<div class="card"><div class="row">${f(`budget.${i}.desc`,'รายการ')}<input type="number" inputmode="decimal" data-p="budget.${i}.amt" data-n="1" value="${e.amt}" style="max-width:100px"><select class="s" data-p="budget.${i}.cur">${opts(['THB',...Object.keys(S.meta.rates)],e.cur)}</select></div>
+ S.budget.map((e,i)=>e.ok?mini(`budget.${i}`,e.cat.includes(' ')?e.cat.split(' ')[0]:'💳',esc(e.desc||'(ไม่มีชื่อ)'),`${esc(nm(e.by))} จ่าย · ${e.sp=='h'?'หารครึ่ง':'ของ '+esc(nm(e.sp))}${e.cur!='THB'?' · '+fm(e.amt)+' '+esc(e.cur):''}`,`฿${fm(thb(e))}`):`<div class="card"><div class="row">${f(`budget.${i}.desc`,'รายการ')}<input type="number" inputmode="decimal" data-p="budget.${i}.amt" data-n="1" value="${e.amt}" style="max-width:100px"></div>
  <div class="row"><select data-p="budget.${i}.cat">${opts(CATS,e.cat)}</select><select data-p="budget.${i}.by"><option value="a"${e.by=='a'?' selected':''}>${esc(nm('a'))} จ่าย</option><option value="b"${e.by=='b'?' selected':''}>${esc(nm('b'))} จ่าย</option></select>
  <select data-p="budget.${i}.sp"><option value="h"${e.sp=='h'?' selected':''}>หารครึ่ง</option><option value="a"${e.sp=='a'?' selected':''}>ของ ${esc(nm('a'))} คนเดียว</option><option value="b"${e.sp=='b'?' selected':''}>ของ ${esc(nm('b'))} คนเดียว</option></select>${acts('budget',i,S.budget.length)}</div>${e.cur!='THB'?`<span class="mu">≈ ฿${fm(thb(e))}</span>`:''}<div class="row">${okb(`budget.${i}`)}</div></div>`).join('')+`<button class="btn" data-a="add" data-p="budget" data-t="budget">+ เพิ่มค่าใช้จ่าย</button>`},
 list(){const g=o=>{const r=S.list.map((c,i)=>[c,i]).filter(([c])=>c.own===o);return`<div class="card"><h3>${o=='c'?'🤝 ของส่วนกลาง':'🎒 ของ '+esc(nm(o))} <span class="mu">${r.filter(([c])=>c.done).length}/${r.length}</span></h3>`+
  r.map(([c,i])=>c.ok?`<div class="mini ${c.done?'done':''}"><input class="s" type="checkbox" style="width:22px" data-p="list.${i}.done"${c.done?' checked':''}><div class="mb"><b>${esc(c.text||'(ไม่มีชื่อ)')}</b></div><button class="ghost s" data-a="edit" data-p="list.${i}">✏️</button></div>`:`<div class="row ${c.done?'done':''}"><input class="s" type="checkbox" style="width:22px" data-p="list.${i}.done"${c.done?' checked':''}><input class="t" data-p="list.${i}.text" value="${esc(c.text)}" placeholder="เช่น พาสปอร์ต, วีซ่า, ประกัน">
  <select class="s" data-p="list.${i}.own" style="width:90px"><option value="a">${esc(nm('a'))}</option><option value="b"${c.own=='b'?' selected':''}>${esc(nm('b'))}</option><option value="c"${c.own=='c'?' selected':''}>ร่วม</option></select><button class="ghost s" data-a="ok" data-p="list.${i}">✓</button><button class="ghost s" data-a="del" data-p="list" data-i="${i}">🗑</button></div>`).join('')+`<button class="ghost" data-a="addl" data-o="${o}">+ เพิ่ม</button></div>`};
  return g('a')+g('b')+g('c')},
-book(){return S.book.map((b,i)=>b.ok?mini(`book.${i}`,b.type.split(' ')[0],esc(b.title||b.type),`${b.ref?'🔖 '+esc(b.ref)+' · ':''}${fmtD(b.inAt)}${b.outAt?' → '+fmtD(b.outAt):''}`||'&nbsp;',''):`<div class="card"><div class="row"><select data-p="book.${i}.type">${opts(BT,b.type)}</select>${acts('book',i,S.book.length)}</div><div class="row">${f(`book.${i}.title`,'ชื่อ/รายละเอียด เช่น TG640, โรงแรม...')}</div>
- <div class="row">${f(`book.${i}.ref`,'เลขอ้างอิงการจอง')}</div><div class="row"><label class="mu">เช็กอิน/ออกเดินทาง<input type="datetime-local" data-p="book.${i}.inAt" value="${b.inAt}"></label><label class="mu">เช็กเอาต์/ถึง<input type="datetime-local" data-p="book.${i}.outAt" value="${b.outAt}"></label></div><div class="row">${okb(`book.${i}`)}</div></div>`).join('')+`<button class="btn" data-a="add" data-p="book" data-t="book">+ เพิ่มการจอง</button>`},
+book(){const bt=b=>/โรงแรม|hotel/i.test(b.type)?'hotel':/รถ|car/i.test(b.type)?'car':'flight';
+ const SUB=[['flight','ico:plane','จองตั๋วเครื่องบิน','ตั๋วเครื่องบิน'],['hotel','ico:bed','จองโรงแรม','โรงแรม'],['car','ico:car','จองรถเช่า','รถเช่า']];
+ const LB={flight:['สายการบิน / เที่ยวบิน','ต้นทาง','ปลายทาง','เวลาออกเดินทาง','เวลาถึง'],hotel:['ชื่อโรงแรม','ที่อยู่ / ย่าน','','เช็กอิน','เช็กเอาต์'],car:['บริษัทรถเช่า / รุ่นรถ','จุดรับรถ','จุดคืนรถ','เวลารับรถ','เวลาคืนรถ']};
+ const lb=LB[bsub],cu=SUB.find(x=>x[0]===bsub),k1=bsub==='flight'?'from':'place';
+ const seg=`<div class="seg">${SUB.map(x=>`<button class="${bsub===x[0]?'on':''}" data-a="bsub" data-k="${x[0]}">${x[1]}<span>${x[2]}</span></button>`).join('')}</div>`;
+ const cards=S.book.map((b,i)=>[b,i]).filter(x=>bt(x[0])===bsub).map(([b,i])=>{const p=`book.${i}`;
+  if(b.ok){const ps=[bsub==='flight'?((b.from||b.to)?esc(b.from||'?')+' ico:arrow '+esc(b.to||'?'):''):esc(b[k1]||''),fmtD(b.inAt)+(b.outAt?' – '+fmtD(b.outAt):''),b.ref?esc(b.ref):''].filter(x=>x&&x.trim());return mini(p,cu[1],esc(b.title||lb[0]),ps.join(' · ')||'&nbsp;','')}
+  return`<div class="card"><div class="row">${f(`${p}.title`,lb[0])}</div><div class="row">${f(`${p}.${k1}`,lb[1])}${lb[2]?f(`${p}.to`,lb[2]):''}</div><div class="row"><label class="mu">${lb[3]}<input type="datetime-local" data-p="${p}.inAt" value="${b.inAt||''}"></label><label class="mu">${lb[4]}<input type="datetime-local" data-p="${p}.outAt" value="${b.outAt||''}"></label></div><div class="row">${f(`${p}.ref`,'เลขอ้างอิงการจอง')}</div><div class="row"><button class="btn" data-a="ok" data-p="${p}">ico:check เสร็จ</button><button class="ghost s" data-a="del" data-p="book" data-i="${i}">ico:trash</button></div></div>`}).join('');
+ return seg+(cards||`<p class="mu" style="text-align:center;margin:22px 0">ยังไม่มี${cu[3]} กดปุ่มด้านล่างเพื่อเพิ่ม</p>`)+`<button class="btn wide" data-a="addb">+ เพิ่ม${cu[3]}</button>`},
 wish(){return S.wish.map((w,i)=>w.ok?mini(`wish.${i}`,w.a&&w.b?'💕':'💖',esc(w.name||'(ไม่มีชื่อ)'),`${w.a?'❤️':'🤍'} ${esc(nm('a'))} · ${w.b?'❤️':'🤍'} ${esc(nm('b'))}`,`<button class="ghost s" data-a="heart" data-i="${i}" data-w="a">${w.a?'❤️':'🤍'}</button><button class="ghost s" data-a="heart" data-i="${i}" data-w="b">${w.b?'❤️':'🤍'}</button><button class="ghost s" data-a="towish" data-i="${i}">→ แผน</button>`):`<div class="card"><div class="row">${f(`wish.${i}.name`,'ชื่อสถานที่ที่อยากไป')}${acts('wish',i,S.wish.length)}</div><div class="row"><button class="ghost" data-a="heart" data-i="${i}" data-w="a">${w.a?'❤️':'🤍'} ${esc(nm('a'))}</button><button class="ghost" data-a="heart" data-i="${i}" data-w="b">${w.b?'❤️':'🤍'} ${esc(nm('b'))}</button>
  <button class="btn s" data-a="towish" data-i="${i}">→ ใส่ในแผน</button></div>${w.a&&w.b?'<span class="chip">💕 ชอบทั้งคู่</span>':''}<div class="row">${okb(`wish.${i}`)}</div></div>`).join('')+`<button class="btn" data-a="add" data-p="wish" data-t="wish">+ เพิ่มที่อยากไป</button>`},
 fx(){const r=Object.entries(S.meta.rates);return`<div class="card"><h3>แปลงเป็นบาท</h3><div class="row"><input id="fa" type="number" inputmode="decimal" placeholder="จำนวนเงิน"><select id="fc" class="s">${r.map(([c])=>`<option>${esc(c)}</option>`).join('')}</select></div><div class="tot" id="fr">฿0</div></div>
@@ -169,15 +175,15 @@ mem(){const e=TR.filter(t=>t.end).sort((a,b)=>b.end-a.end);
  if(!e.length)return`<div class="card" style="text-align:center"><div class="big">🏆</div><h3>ยังไม่มีความทรงจำ</h3><p class="mu">เมื่อกด "จบทริป" ทริปจะมาอยู่ที่นี่ พร้อมสรุปค่าใช้จ่ายและไดอารี่</p></div>`;
  return`<div class="card"><div class="mu">ความทรงจำทั้งหมด</div><div class="tot">${e.length} ทริป</div><span class="chip">฿${fm(e.reduce((s,t)=>s+((t.sm||{}).spent||0),0))} ใช้ไปรวม</span><span class="chip">${e.reduce((s,t)=>s+((t.sm||{}).days||0),0)} วันที่ได้เที่ยว</span></div>`+
  e.map(t=>{const m=t.sm||{};return`<div class="mem" style="--c:${esc(m.col||'#e11d74')}"><div class="mc"><span class="me">${esc(t.emoji)}</span><div><b>${esc(t.title)}</b><div class="mu">${m.from?fmtDay(m.from)+(m.to&&m.to!==m.from?' – '+fmtDay(m.to):''):'ไม่ระบุวัน'}</div></div></div><div class="ms"><div><b>${m.days||0}</b><span>วัน</span></div><div><b>${m.acts||0}</b><span>กิจกรรม</span></div><div><b>฿${fm(m.spent||0)}</b><span>ใช้จริง</span></div><div><b>${m.diary||0}</b><span>ไดอารี่</span></div></div><div class="row"><button class="btn" data-a="viewtrip" data-id="${esc(t.id)}">📖 เปิดดู</button><button class="ghost" data-a="reopen" data-id="${esc(t.id)}">↩︎ เปิดทริปอีกครั้ง</button></div></div>`}).join('')},
-set(){const m=S.meta;return`<div class="card"><h3>⚙️ ตั้งค่าทริป</h3><div class="row">${f('meta.title','ชื่อทริป')}</div><div class="mu">ไอคอนทริป</div><div class="picker">${TRIPICONS.map(n=>`<button class="pk${S.meta.emoji==='ico:'+n?' on':''}" data-a="pick" data-n="${n}">ico:${n}</button>`).join('')}</div><div class="row">${f('meta.a','ชื่อคุณ')}${f('meta.b','ชื่อแฟน')}</div>
+set(){const m=S.meta;return`<div class="card"><h3>⚙️ ตั้งค่าทริป</h3><div class="row">${f('meta.title','ชื่อทริป')}</div><div class="mu">ไอคอนทริป</div><div class="picker">${TRIPICONS.map(n=>`<button class="pk${S.meta.emoji==='ico:'+n?' on':''}" data-a="pick" data-n="${n}">ico:${n}</button>`).join('')}</div>
  <div class="mu">สีธีม</div>${['#e11d74','#7c3aed','#0891b2','#16a34a','#ea580c','#2563eb'].map(c=>`<span class="sw" style="background:${c}" data-a="col" data-c="${c}"></span>`).join('')}
- <div class="row"><button class="ghost" data-a="room">ico:users เปลี่ยนรหัสห้อง</button> <button class="ghost" data-a="theme">🌓 สลับโหมดมืด/สว่าง</button>${TR.length>1?'<button class="ghost" data-a="deltrip">🗑 ลบทริปนี้</button>':''}</div></div>`}};
-function render(){const m=S.meta;document.documentElement.style.setProperty('--ac',m.color);$('#em').textContent=m.emoji;$('#ti').textContent=m.title;
+ <div class="row"><button class="ghost" data-a="room">ico:users เปลี่ยนรหัสห้อง</button> <button class="ghost" data-a="logout">ออกจากระบบ</button> <button class="ghost" data-a="theme">🌓 สลับโหมดมืด/สว่าง</button>${TR.length>1?'<button class="ghost" data-a="deltrip">🗑 ลบทริปนี้</button>':''}</div></div>`}};
+function render(){const m=S.meta;document.documentElement.style.setProperty('--ac',m.color);$('#em').textContent=m.emoji;$('#me').innerHTML='<i>'+ME.name.slice(0,1)+'</i>'+ME.name;$('#ti').textContent=m.title;
  $('#st').textContent=live?'🟢 ซิงก์แล้ว':db?'⏳ กำลังเชื่อม':'📴 ในเครื่อง';
- $('#nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join('');$('#app').innerHTML=V[tab]();bar();chips()}
+ const sc=$('#nav').scrollLeft;$('#nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join('');$('#app').innerHTML=V[tab]();bar();chips();navFix(sc)}
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;const[o,k]=path(p);o[k]=t.type=='checkbox'?t.checked:t.dataset.n?(+t.value||0):t.value;if(p==='meta.title'||p==='meta.emoji'){const x=TR.find(y=>y.id===cur);if(x){x[k]=o[k];save('trips')}}save(p.split('.')[0])});
 document.addEventListener('input',e=>{if(e.target.id=='fa'||e.target.id=='fc'){const a=+$('#fa').value||0,c=$('#fc').value;$('#fr').textContent='฿'+fm(a*rate(c))}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;const d=t.dataset;if(d.tab){tab=d.tab;render();const a=$('#app');a.classList.remove('in');void a.offsetWidth;a.classList.add('in');return}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;const d=t.dataset;if(d.tab){tab=d.tab;render();const a=$('#app');a.classList.remove('in');void a.offsetWidth;a.classList.add('in');const pb=$('#nav .on b');if(pb)pb.classList.add('pop');return}
  const[o,k]=d.p?path(d.p):[],i=+d.i,top=d.p?d.p.split('.')[0]:'';
  switch(d.a){case'add':o[k].push(T[d.t]());if(d.t=='day'&&S.plan.length>1){const l=S.plan[S.plan.length-2].date;if(l){const x=new Date(l);x.setDate(x.getDate()+1);S.plan[S.plan.length-1].date=x.toISOString().slice(0,10)}}save(top);break;
  case'del':{const key=d.p+'.'+i;if(pd===key){pd=null;o[k].splice(i,1);save(top)}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
@@ -191,6 +197,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  case'endtrip':{if(pd==='end'){pd=null;const x=TR.find(y=>y.id===cur);if(x){const ds=S.plan.map(p=>p.date).filter(Boolean).sort();x.end=Date.now();x.sm={days:S.plan.length,acts:S.plan.reduce((s,p)=>s+p.items.length,0),spent:Math.round(S.budget.reduce((s,e)=>s+thb(e),0)),diary:S.diary.length,from:ds[0]||'',to:ds[ds.length-1]||'',col:S.meta.color};save('trips');commit();const nx=TR.find(y=>!y.end);if(nx)switchTrip(nx.id);tab='mem';render();window.scrollTo(0,0)}}else{pd='end';t.textContent='แตะอีกครั้งเพื่อยืนยันจบทริป 🏁';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
  case'viewtrip':switchTrip(d.id);tab='sum';render();window.scrollTo(0,0);break;
  case'reopen':{const x=TR.find(y=>y.id===d.id);if(x){delete x.end;delete x.sm;save('trips');commit();switchTrip(d.id);tab='plan';render()}break}
+ case'bsub':bsub=d.k;render();break;
+ case'addb':S.book.push({...T.book(),type:bsub});save('book');break;
+ case'logout':try{firebase.auth().signOut()}catch(e){}setTimeout(()=>location.reload(),300);break;
  case'room':if(confirm('ออกจากห้องนี้และใส่รหัสใหม่?')){localStorage.removeItem('tp_room');location.reload()}break;
  case'pick':{S.meta.emoji='ico:'+d.n;const x=TR.find(y=>y.id===cur);if(x){x.emoji=S.meta.emoji;save('trips')}save('meta');break}
  case'ok':{o[k].ok=true;save(top);commit();break}
@@ -206,17 +215,33 @@ document.addEventListener('dragstart',e=>{const t=e.target.closest('[data-dr]');
 document.addEventListener('dragover',e=>{if(dr&&e.target.closest('[data-dr]'))e.preventDefault()});
 document.addEventListener('drop',e=>{const t=e.target.closest('[data-dr]');if(!t||!dr)return;e.preventDefault();const[i,j]=t.dataset.dr.split(',').map(Number);if(i===dr[0]&&j!==dr[1]){const a=S.plan[i].items;a.splice(j,0,a.splice(dr[1],1)[0]);save('plan')}dr=null});
 render();
+function navFix(sc){const n=$('#nav'),a=n.querySelector('.on'),i=$('nav .ind');n.scrollLeft=sc||0;if(a&&i){i.style.width=a.offsetWidth+'px';i.style.transform='translateX('+(a.offsetLeft-n.scrollLeft)+'px)'}}
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,.mini,a.ghost');if(!t||t.disabled)return;const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.5,s=document.createElement('span');s.className='rip';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';t.append(s);setTimeout(()=>s.remove(),600);if(navigator.vibrate)navigator.vibrate(6)});
+addEventListener('resize',()=>navFix($('#nav').scrollLeft));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>navFix($('#nav').scrollLeft));
+bar();
 skin();new MutationObserver(function(){this.disconnect();skin();this.observe(document.body,O)}).observe(document.body,O);
-function askRoom(){return new Promise(res=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(10,8,20,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:24px';
- d.innerHTML='<div class="card" style="max-width:340px;width:100%;text-align:center"><h3>ico:heart เชื่อมกับแฟน</h3><p class="mu">ตั้งรหัสห้อง (อย่างน้อย 8 ตัวอักษร) แล้วให้แฟนใส่รหัสเดียวกัน ข้อมูลจะซิงก์ถึงกัน</p><input id="rc" placeholder="เช่น neko-love-2026" autocapitalize="none" autocomplete="off"><div class="row"><button class="btn" id="rb">เข้าห้อง</button></div></div>';
- document.body.append(d);$('#rb').onclick=()=>{const v=$('#rc').value.trim();if(v.length<8){$('#rc').style.borderColor='#f43f5e';return}localStorage.setItem('tp_room',v);d.remove();res(v)}})}
-async function initFB(){if(!window.firebase||FBCFG.apiKey.startsWith('YOUR_'))return null;
+const ICE='ronnakit.suks@gmail.com';
+const ERR={'auth/invalid-email':'อีเมลไม่ถูกต้อง','auth/missing-password':'กรอกรหัสผ่านก่อน','auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'รหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ยังไม่มีบัญชีนี้ กด “สมัครใหม่”','auth/email-already-in-use':'อีเมลนี้สมัครแล้ว ให้เข้าสู่ระบบแทน','auth/weak-password':'รหัสผ่านต้องมีอย่างน้อย 6 ตัว','auth/network-request-failed':'เชื่อมต่อเน็ตไม่ได้','auth/too-many-requests':'ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่','auth/operation-not-allowed':'ยังไม่ได้เปิด Email/Password ใน Firebase'};
+function overlay(h){const d=document.createElement('div');d.className='ov';d.innerHTML='<div class="card sheet">'+h+'</div>';document.body.append(d);return d}
+function askLogin(au){return new Promise(res=>{let reg=false;
+ const d=overlay(`<div class="logo">ico:heart</div><h3 id="lt">เข้าสู่ระบบ</h3><p class="mu">ไอซ์และพลอยใช้อีเมลของตัวเองเข้าใช้งาน</p><input id="le" type="email" placeholder="อีเมล" autocomplete="email" autocapitalize="none" value="${esc(localStorage.getItem('tp_email')||'')}"><input id="lp" type="password" placeholder="รหัสผ่าน (6 ตัวขึ้นไป)" autocomplete="current-password"><div class="err" id="lr"></div><button class="btn wide" id="lb">เข้าสู่ระบบ</button><div class="row" style="justify-content:space-between"><button class="lnk" id="lg">สมัครใหม่</button><button class="lnk" id="lf">ลืมรหัสผ่าน</button></div>`);
+ const q=x=>d.querySelector(x),msg=m=>{q('#lr').textContent=m||''};
+ q('#lg').onclick=()=>{reg=!reg;q('#lt').textContent=reg?'สมัครสมาชิก':'เข้าสู่ระบบ';q('#lb').textContent=reg?'สมัครและเข้าใช้':'เข้าสู่ระบบ';q('#lg').textContent=reg?'มีบัญชีแล้ว':'สมัครใหม่';q('#lp').autocomplete=reg?'new-password':'current-password';msg('')};
+ q('#lf').onclick=async()=>{const e=q('#le').value.trim();if(!e)return msg('กรอกอีเมลก่อน');try{await au.sendPasswordResetEmail(e);msg('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว')}catch(x){msg(ERR[x.code]||x.message)}};
+ q('#lb').onclick=async()=>{const e=q('#le').value.trim(),p=q('#lp').value;msg('');q('#lb').disabled=true;try{const c=reg?await au.createUserWithEmailAndPassword(e,p):await au.signInWithEmailAndPassword(e,p);localStorage.setItem('tp_email',e);d.remove();res(c.user)}catch(x){msg(ERR[x.code]||x.message);q('#lb').disabled=false}}})}
+function askRoom(){return new Promise(res=>{const d=overlay(`<div class="logo">ico:heart</div><h3>รหัสห้องของเรา</h3><p class="mu">รหัสลับที่ไอซ์กับพลอยใช้ร่วมกัน (อย่างน้อย 8 ตัวอักษร) ใส่ครั้งเดียวต่อเครื่อง</p><input id="rc" placeholder="เช่น neko-love-2026" autocapitalize="none" autocomplete="off"><div class="err" id="rr"></div><button class="btn wide" id="rb">เข้าห้อง</button>`);
+ d.querySelector('#rb').onclick=()=>{const v=d.querySelector('#rc').value.trim();if(v.length<8){d.querySelector('#rr').textContent='ต้องมีอย่างน้อย 8 ตัวอักษร';return}localStorage.setItem('tp_room',v);d.remove();res(v)}})}
+async function initFB(){if(!window.firebase||!window.FBCFG||FBCFG.apiKey.startsWith('YOUR_'))return null;
+ firebase.initializeApp(FBCFG);const au=firebase.auth();
+ const u0=await new Promise(r=>{const o=au.onAuthStateChanged(x=>{o();r(x)})});
+ const u=u0||await askLogin(au);
+ ME.email=u.email||'';ME.k=ME.email.toLowerCase()===ICE?'a':'b';ME.name=ME.k==='a'?'ไอซ์':'พลอย';
  let room=(localStorage.getItem('tp_room')||'').trim();if(!room)room=await askRoom();if(!room)return null;
- firebase.initializeApp(FBCFG);const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+ const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
  return{doc:p=>{const[c,d]=p.split('/'),r=fs.collection('rooms').doc(room).collection(c).doc(d);
-  return{set:x=>r.set(x),onSnapshot:(cb,er)=>r.onSnapshot({includeMetadataChanges:true},s=>cb({exists:s.exists,data:()=>s.data(),fromCache:s.metadata.fromCache}),er)}}}}
+  return{set:x=>r.set(x),onSnapshot:(cb,er)=>r.onSnapshot({includeMetadataChanges:true},z=>cb({exists:z.exists,data:()=>z.data(),fromCache:z.metadata.fromCache}),er)}}}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-(async()=>{try{db=await initFB();if(!db)return;render();sub();return;
+(async()=>{try{db=await initFB();if(!db)return;render();sub();if(dirty.size)autoSave();return;
  tmr=setTimeout(()=>{if(!live){$('#st').textContent='📴 เชื่อมไม่ได้ (ใช้ข้อมูลในเครื่อง)'}},10000);
  KEYS.forEach(k=>db.doc('trip/'+k).onSnapshot(s=>{if(s.fromCache===false){live=true;clearTimeout(tmr)}
   if(s.exists){const v=JSON.parse(JSON.stringify(s.data().v));ts[k]=s.data().t||0;if(!dirty.has(k)&&JSON.stringify(v)!==JSON.stringify(S[k])){S[k]=v;try{localStorage.setItem('tp_'+k,JSON.stringify(v))}catch(e){}
