@@ -81,7 +81,7 @@ let S={meta:{title:'ทริปของเรา',emoji:'✈️',color:'#e11d7
 const KEYS=Object.keys(S),TABS=[['plan','🗓','แผน'],['budget','💰','งบ'],['list','✅','เตรียม'],['book','🎟','จอง'],['wish','💖','อยากไป'],['sum','📔','ไดอารี่'],['mem','🏆','ความทรงจำ']];
 const T={day:()=>({date:'',items:[]}),item:()=>({time:'',place:'',note:'',map:''}),budget:()=>({desc:'',cat:'🍜 กิน',amt:0,cur:'THB',by:ME.k,sp:'h'}),list:()=>({text:'',own:'a',done:false}),book:()=>({type:'✈️ เที่ยวบิน',title:'',ref:'',inAt:'',outAt:''}),wish:()=>({name:'',a:false,b:false}),diary:()=>({date:'',text:''})};
 const CATS=['🏨 ที่พัก','🚆 เดินทาง','🍜 กิน','🛍 ช้อป','🎟 กิจกรรม','อื่นๆ'],BT=['✈️ เที่ยวบิน','🏨 โรงแรม','🚗 รถ','🎟 ตั๋ว/อื่นๆ'];
-let ME={k:'a',email:'',name:'ไอซ์'},bsub='flight',tab='plan',db=null,tmr=null,live=false;
+let FBERR='',ME={k:'a',email:'',name:''},bsub='flight',tab='plan',db=null,tmr=null,live=false;
 const DEF=JSON.parse(JSON.stringify(S));
 let TR=[{id:'t1',title:'ทริปของเรา',emoji:'✈️'}],cur='t1',unsubs=[];
 try{const x=localStorage.getItem('tp_trips');if(x)TR=JSON.parse(x);cur=localStorage.getItem('tp_cur')||TR[0].id;if(!TR.some(t=>t.id==cur))cur=TR[0].id}catch(e){}
@@ -111,7 +111,7 @@ try{JSON.parse(localStorage.getItem('tp_dirty')||'[]').forEach(k=>dirty.add(k));
 function bar(){let l=lastLocal,w=lastBy;Object.keys(ts).forEach(i=>{if(ts[i]>l){l=ts[i];w=bys[i]||''}});
  const off=!navigator.onLine,busy=!!(saving||dirty.size),nw=w==='a'?'ไอซ์':w==='b'?'พลอย':'',
  tm=l?new Date(l).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'ยังไม่เคยบันทึก';
- $('#bar').className=busy?'busy':'';$('#bar').innerHTML=`<span class="dot"></span><span>บันทึกล่าสุด ${tm}${nw?' · '+nw:''}</span><small>${off?'ออฟไลน์':busy?'กำลังบันทึก…':''}</small>`}
+ $('#bar').className=busy?'busy':'';$('#bar').innerHTML=`<span class="dot"></span><span>บันทึกล่าสุด ${tm}${nw?' · '+nw:''}</span><small>${off?'ออฟไลน์':busy?'กำลังบันทึก…':!db?(FBERR||'ยังไม่เชื่อมระบบ'):''}</small>`}
 async function commit(){if(saving||!dirty.size)return;saving=true;bar();const t=Date.now();let ok=true;
  if(db){for(const k of [...dirty]){try{const raw=localStorage.getItem('tp_'+k);if(raw)await db.doc('trip/'+k).set({v:JSON.parse(raw),t,by:ME.k,em:ME.email});ts[k]=t;bys[k]=ME.k;dirty.delete(k)}catch(e){ok=false}}}else dirty.clear();
  if(ok){lastLocal=t;lastBy=ME.k;try{localStorage.setItem('tp_ls',t);localStorage.setItem('tp_lb',ME.k)}catch(e){}}
@@ -178,7 +178,7 @@ mem(){const e=TR.filter(t=>t.end).sort((a,b)=>b.end-a.end);
 set(){const m=S.meta;return`<div class="card"><h3>⚙️ ตั้งค่าทริป</h3><div class="row">${f('meta.title','ชื่อทริป')}</div><div class="mu">ไอคอนทริป</div><div class="picker">${TRIPICONS.map(n=>`<button class="pk${S.meta.emoji==='ico:'+n?' on':''}" data-a="pick" data-n="${n}">ico:${n}</button>`).join('')}</div>
  <div class="mu">สีธีม</div>${['#e11d74','#7c3aed','#0891b2','#16a34a','#ea580c','#2563eb'].map(c=>`<span class="sw" style="background:${c}" data-a="col" data-c="${c}"></span>`).join('')}
  <div class="row"><button class="ghost" data-a="room">ico:users เปลี่ยนรหัสห้อง</button> <button class="ghost" data-a="logout">ออกจากระบบ</button> <button class="ghost" data-a="theme">🌓 สลับโหมดมืด/สว่าง</button>${TR.length>1?'<button class="ghost" data-a="deltrip">🗑 ลบทริปนี้</button>':''}</div></div>`}};
-function render(){const m=S.meta;document.documentElement.style.setProperty('--ac',m.color);$('#em').textContent=m.emoji;$('#me').innerHTML='<i>'+ME.name.slice(0,1)+'</i>'+ME.name;$('#ti').textContent=m.title;
+function render(){const m=S.meta;document.documentElement.style.setProperty('--ac',m.color);$('#em').textContent=m.emoji;$('#me').innerHTML=ME.name?'<i>'+ME.name.slice(0,1)+'</i>'+ME.name:'<i>?</i>ยังไม่ได้เข้าสู่ระบบ';$('#ti').textContent=m.title;
  $('#st').textContent=live?'🟢 ซิงก์แล้ว':db?'⏳ กำลังเชื่อม':'📴 ในเครื่อง';
  const sc=$('#nav').scrollLeft;$('#nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join('');$('#app').innerHTML=V[tab]();bar();chips();navFix(sc)}
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;const[o,k]=path(p);o[k]=t.type=='checkbox'?t.checked:t.dataset.n?(+t.value||0):t.value;if(p==='meta.title'||p==='meta.emoji'){const x=TR.find(y=>y.id===cur);if(x){x[k]=o[k];save('trips')}}save(p.split('.')[0])});
@@ -231,9 +231,10 @@ function askLogin(au){return new Promise(res=>{let reg=false;
  q('#lb').onclick=async()=>{const e=q('#le').value.trim(),p=q('#lp').value;msg('');q('#lb').disabled=true;try{const c=reg?await au.createUserWithEmailAndPassword(e,p):await au.signInWithEmailAndPassword(e,p);localStorage.setItem('tp_email',e);d.remove();res(c.user)}catch(x){msg(ERR[x.code]||x.message);q('#lb').disabled=false}}})}
 function askRoom(){return new Promise(res=>{const d=overlay(`<div class="logo">ico:heart</div><h3>รหัสห้องของเรา</h3><p class="mu">รหัสลับที่ไอซ์กับพลอยใช้ร่วมกัน (อย่างน้อย 8 ตัวอักษร) ใส่ครั้งเดียวต่อเครื่อง</p><input id="rc" placeholder="เช่น neko-love-2026" autocapitalize="none" autocomplete="off"><div class="err" id="rr"></div><button class="btn wide" id="rb">เข้าห้อง</button>`);
  d.querySelector('#rb').onclick=()=>{const v=d.querySelector('#rc').value.trim();if(v.length<8){d.querySelector('#rr').textContent='ต้องมีอย่างน้อย 8 ตัวอักษร';return}localStorage.setItem('tp_room',v);d.remove();res(v)}})}
-async function initFB(){if(!window.firebase||!window.FBCFG||FBCFG.apiKey.startsWith('YOUR_'))return null;
+async function initFB(){try{return await initFB0()}catch(e){FBERR=e.message||'เชื่อม Firebase ไม่สำเร็จ';return null}}
+async function initFB0(){if(!window.firebase)FBERR='โหลด Firebase ไม่สำเร็จ';else if(typeof FBCFG==='undefined'||FBCFG.apiKey.startsWith('YOUR_'))FBERR='ยังไม่ได้ใส่ค่า Firebase ใน config.js';if(FBERR)return null;
  firebase.initializeApp(FBCFG);const au=firebase.auth();
- const u0=await new Promise(r=>{const o=au.onAuthStateChanged(x=>{o();r(x)})});
+ const u0=await new Promise(r=>{let o=null;o=au.onAuthStateChanged(x=>{if(o)o();r(x)})});
  const u=u0||await askLogin(au);
  ME.email=u.email||'';ME.k=ME.email.toLowerCase()===ICE?'a':'b';ME.name=ME.k==='a'?'ไอซ์':'พลอย';
  let room=(localStorage.getItem('tp_room')||'').trim();if(!room)room=await askRoom();if(!room)return null;
@@ -241,7 +242,7 @@ async function initFB(){if(!window.firebase||!window.FBCFG||FBCFG.apiKey.startsW
  return{doc:p=>{const[c,d]=p.split('/'),r=fs.collection('rooms').doc(room).collection(c).doc(d);
   return{set:x=>r.set(x),onSnapshot:(cb,er)=>r.onSnapshot({includeMetadataChanges:true},z=>cb({exists:z.exists,data:()=>z.data(),fromCache:z.metadata.fromCache}),er)}}}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-(async()=>{try{db=await initFB();if(!db)return;render();sub();if(dirty.size)autoSave();return;
+(async()=>{try{db=await initFB();if(!db){render();return}render();sub();if(dirty.size)autoSave();return;
  tmr=setTimeout(()=>{if(!live){$('#st').textContent='📴 เชื่อมไม่ได้ (ใช้ข้อมูลในเครื่อง)'}},10000);
  KEYS.forEach(k=>db.doc('trip/'+k).onSnapshot(s=>{if(s.fromCache===false){live=true;clearTimeout(tmr)}
   if(s.exists){const v=JSON.parse(JSON.stringify(s.data().v));ts[k]=s.data().t||0;if(!dirty.has(k)&&JSON.stringify(v)!==JSON.stringify(S[k])){S[k]=v;try{localStorage.setItem('tp_'+k,JSON.stringify(v))}catch(e){}
