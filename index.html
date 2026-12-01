@@ -96,6 +96,19 @@ body{overflow-x:hidden}.mini{min-width:0;max-width:100%}
 .fb{display:flex;gap:10px;margin:10px 0}.fb img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}.fb .bd{flex:1;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:6px 18px 18px 18px;padding:10px 12px}
 .fb .bd small{color:var(--mu);font-size:11.5px;display:flex;justify-content:space-between;gap:8px}.fb .bd p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}textarea{min-height:96px;resize:vertical}
 .mini.wish .mb b{display:block;-webkit-line-clamp:unset;overflow:visible}
+
+/* v5: header + bottom nav refinements */
+header{gap:10px;padding:14px 16px 4px;align-items:center}
+.big{width:42px;height:42px;border-radius:14px}.big .i{width:22px;height:22px}
+header h1{font-size:20px;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;min-width:0}
+#me{font-size:0;gap:0;padding:2px;background:none;border:0}#me img{width:36px;height:36px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--bd)}
+header .ghost{width:36px;height:36px}
+nav .ind{display:none}
+#nav{gap:2px;padding:0 4px 0 12px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 24px),transparent 100%)}
+#nav::after{content:"";flex:0 0 18px}
+#nav button{flex:0 0 auto;min-width:68px;padding:8px 8px 6px;border-radius:18px;gap:3px;font-size:11px;transition:background .3s,color .3s}
+#nav button b{height:24px;display:grid;place-items:center}
+#nav button.on{background:var(--soft)}
 </style></head><body>
 <header><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
