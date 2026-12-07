@@ -224,7 +224,7 @@ const T={day:()=>({date:'',items:[]}),item:()=>({time:'',place:'',note:'',map:''
 const CATS=['✈ ตั๋วเครื่องบิน','🏨 ที่พัก','🍜 อาหาร','🚗 รถ/เดินทาง','🛍 ช้อปปิ้ง','🎟 กิจกรรม','อื่นๆ'],BT=['✈️ เที่ยวบิน','🏨 โรงแรม','🚗 รถ','🎟 ตั๋ว/อื่นๆ'];
 let FBERR='',UID='',FS=null,ME={k:'a',email:'',name:''},bsub='flight',tab='plan',db=null,tmr=null,live=false;
 const DEF=JSON.parse(JSON.stringify(S));
-let TR=[{id:'t1',title:'ทริปของเรา',emoji:'✈️'}],cur='t1',unsubs=[],FBK=[];
+let ROOM='';let TR=[{id:'t1',title:'ทริปของเรา',emoji:'✈️'}],cur='t1',unsubs=[],FBK=[];
 try{const x=localStorage.getItem('tp_trips');if(x)TR=JSON.parse(x);cur=localStorage.getItem('tp_cur')||TR[0].id;if(!TR.some(t=>t.id==cur))cur=TR[0].id}catch(e){}
 const docId=k=>k==='trips'||k==='feedback'?k:(cur==='t1'?k:cur+'_'+k);
 try{FBK=JSON.parse(localStorage.getItem('tp_feedback')||'[]')}catch(e){}
@@ -233,12 +233,47 @@ loadTrip();
 function switchTrip(id){cur=id;try{localStorage.setItem('tp_cur',id)}catch(e){}loadTrip();sub();render()}
 function chips(){const sg=JSON.stringify([TR.map(t=>[t.id,t.title,t.emoji,t.end]),cur]);if(sg===CSIG)return;CSIG=sg;$('#trips').innerHTML=ic(TR.filter(t=>!t.end||t.id===cur).map(t=>`<button class="chipb${t.id===cur?' on':''}" data-a="trip" data-id="${esc(t.id)}">${esc(t.emoji)} ${esc(t.title)}${t.end?' 🏁':''}</button>`).join('')+`<button class="chipb add" data-a="newtrip">＋ ทริปใหม่</button>`)}
 function softRender(){pend=true;kick(40)}
+
+/* ---- sync v14: 3-way merge so two phones never overwrite each other ---- */
+const J=x=>JSON.stringify(x),CL=x=>x===undefined?undefined:JSON.parse(J(x));
+function getBase(id){try{const b=localStorage.getItem('tp_base_'+id);return b?JSON.parse(b):null}catch(e){return null}}
+function setBase(id,v,t){try{localStorage.setItem('tp_base_'+id,J({v,t:t||0}))}catch(e){}}
+function mArr(B,L,R){const byId=[...L,...R,...(B||[])].length&&[...L,...R].every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null);
+ if(byId){const km=a=>new Map((a||[]).map(x=>[String(x.id),x])),bm=km(B),lm=km(L),rm=km(R),out=[];
+  R.forEach(r=>{const k=String(r.id),b=bm.get(k),l=lm.get(k);if(b&&!l)return;if(l&&(!b||J(l)!==J(b)))out.push(B?mVal(b,l,r):l);else out.push(r)});
+  L.forEach((l,i)=>{const k=String(l.id);if(rm.has(k))return;if(bm.has(k)&&B)return;const prev=i?String(L[i-1].id):null,at=prev?out.findIndex(x=>String(x.id)===prev):-1;out.splice(at+1,0,l)});return out}
+ // content-keyed multiset merge
+ const cnt=a=>{const m=new Map();(a||[]).forEach(x=>{const k=J(x);m.set(k,(m.get(k)||0)+1)});return m};
+ if(!B){const lc=cnt(L),rc=cnt(R);B=[];lc.forEach((n,k)=>{const c=Math.min(n,rc.get(k)||0);for(let i=0;i<c;i++)B.push(JSON.parse(k))})}
+ const bc=cnt(B),lc=cnt(L),del=new Map(),add=[];bc.forEach((n,k)=>{const d=n-(lc.get(k)||0);if(d>0)del.set(k,d)});
+ const seen=new Map();L.forEach((x,i)=>{const k=J(x),c=(seen.get(k)||0)+1;seen.set(k,c);if(c>(bc.get(k)||0))add.push([i,x])});
+ const out=[];R.forEach(x=>{const k=J(x),d=del.get(k)||0;if(d>0){del.set(k,d-1);return}out.push(x)});
+ add.forEach(([i,x])=>{let at=-1;for(let j=i-1;j>=0&&at<0;j--){const pk=J(L[j]);at=out.findIndex(y=>J(y)===pk)}if(at<0&&i>0)at=Math.min(i,out.length)-1;out.splice(at+1,0,x)});return out}
+function mObj(B,L,R){const o={},ks=new Set([...Object.keys(L||{}),...Object.keys(R||{})]);ks.forEach(k=>{const b=B?B[k]:undefined,l=(L||{})[k],r=(R||{})[k];
+  if(B&&J(l)===J(b))o[k]=r;else if(B&&J(r)===J(b))o[k]=l;else o[k]=mVal(b,l,r)});
+ Object.keys(o).forEach(k=>{if(o[k]===undefined)delete o[k]});return o}
+function mVal(B,L,R){if(L===undefined)return B===undefined?R:(J(R)===J(B)?undefined:R);if(R===undefined)return B===undefined?L:(J(L)===J(B)?undefined:L);
+ if(J(L)===J(R))return L;if(B!==undefined&&J(L)===J(B))return R;if(B!==undefined&&J(R)===J(B))return L;
+ if(Array.isArray(L)&&Array.isArray(R))return mArr(Array.isArray(B)?B:null,L,R);
+ if(L&&R&&typeof L==='object'&&typeof R==='object')return mObj(B&&typeof B==='object'?B:null,L,R);return L}
+function mPlan(B,L,R){if(B&&B.length===L.length&&L.length===R.length)return L.map((l,i)=>{const b=B[i],r=R[i],d=mObj(Object.assign({},b,{items:0}),Object.assign({},l,{items:0}),Object.assign({},r,{items:0}));d.items=mArr(b.items||[],l.items||[],r.items||[]);return d});
+ if(!B&&L.length===R.length)return L.map((l,i)=>{const r=R[i],d=mObj(null,Object.assign({},l,{items:0}),Object.assign({},r,{items:0}));d.items=mArr(null,l.items||[],r.items||[]);return d});
+ return mArr(B,L,R)}
+function merge3(id,B,L,R){if(R===undefined||R===null)return L;if(J(L)===J(R))return L;if(B!==null&&J(L)===J(B))return R;if(B!==null&&J(R)===J(B))return L;
+ if(/(^|_)plan$/.test(id)&&Array.isArray(L)&&Array.isArray(R))return mPlan(Array.isArray(B)?B:null,L,R);return mVal(B===null?undefined:B,L,R)}
+function idKey(id){if(id==='trips'||id==='feedback')return id;return KEYS.find(k=>docId(k)===id)}
+function applyLocal(id,v){try{localStorage.setItem('tp_'+id,J(v))}catch(e){}const k=idKey(id);if(!k)return;
+ if(k==='trips'){if(J(TR)!==J(v)){TR=v;if(!TR.some(t=>t.id===cur)){cur=TR[0].id;loadTrip();sub()}softRender()}}
+ else if(k==='feedback'){if(J(FBK)!==J(v)){FBK=v;softRender()}}else if(J(S[k])!==J(v)){S[k]=v;softRender()}}
 function sub(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];if(!db)return;const id0=cur;
  [...KEYS.map(k=>[k,docId(k)]),['trips','trips'],['feedback','feedback']].forEach(([k,id])=>unsubs.push(db.doc('trip/'+id).onSnapshot(s=>{
   if(s.fromCache===false){live=true;clearTimeout(tmr)}
   if(id0!==cur&&k!=='trips'&&k!=='feedback')return;
+  if(s.pending)return;
   if(s.exists){const v=JSON.parse(JSON.stringify(s.data().v));ts[id]=s.data().t||0;bys[id]=s.data().by||'';
-   if(!dirty.has(id)){let ch=false;
+   if(dirty.has(id)){autoSave();return}
+   setBase(id,v,ts[id]);
+   {let ch=false;
     if(k==='trips'){if(JSON.stringify(v)!==JSON.stringify(TR)){TR=v;ch=true;try{localStorage.setItem('tp_trips',JSON.stringify(v))}catch(e){}if(!TR.some(t=>t.id===cur)){cur=TR[0].id;loadTrip();sub();render();return}}}
     else if(k==='feedback'){if(JSON.stringify(v)!==JSON.stringify(FBK)){FBK=v;ch=true;try{localStorage.setItem('tp_feedback',JSON.stringify(v))}catch(e){}}}
     else if(JSON.stringify(v)!==JSON.stringify(S[k])){S[k]=v;ch=true;try{localStorage.setItem('tp_'+id,JSON.stringify(v))}catch(e){}}
@@ -256,11 +291,16 @@ function bar(){let l=lastLocal,w=lastBy;Object.keys(ts).forEach(i=>{if(ts[i]>l){
  tm=l?new Date(l).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'ยังไม่เคยบันทึก';
  $('#bar').className=busy?'busy':'';$('#bar').innerHTML=`<span class="dot"></span><span>บันทึกล่าสุด ${tm}${nw?' · '+nw:''}</span><small>${off?'ออฟไลน์':busy?'กำลังบันทึก…':!db?(FBERR||'ยังไม่เชื่อมระบบ'):''}</small>`}
 async function commit(){if(saving||!dirty.size)return;saving=true;bar();const t=Date.now();let ok=true;
- if(db){for(const k of [...dirty]){try{const raw=localStorage.getItem('tp_'+k);if(raw)await db.doc('trip/'+k).set({v:JSON.parse(raw),t,by:ME.k,em:ME.email});ts[k]=t;bys[k]=ME.k;dirty.delete(k)}catch(e){ok=false}}}else dirty.clear();
+ if(db){for(const id of [...dirty]){try{const raw=localStorage.getItem('tp_'+id);if(!raw){dirty.delete(id);continue}const L=JSON.parse(raw),bs=getBase(id),B=bs?bs.v:null;let W=L;
+   await db.tx(id,cur0=>{W=cur0&&cur0.v!==undefined?merge3(id,B,L,cur0.v):L;return{v:W,t,by:ME.k,em:ME.email}});
+   setBase(id,W,t);ts[id]=t;bys[id]=ME.k;const raw2=localStorage.getItem('tp_'+id);
+   if(raw2===raw){dirty.delete(id);if(J(W)!==raw)applyLocal(id,W)}else{applyLocal(id,merge3(id,L,JSON.parse(raw2),W))}}catch(e){ok=false}}}else dirty.clear();
  if(ok){lastLocal=t;lastBy=ME.k;try{localStorage.setItem('tp_ls',t);localStorage.setItem('tp_lb',ME.k)}catch(e){}}
  try{localStorage.setItem('tp_dirty',JSON.stringify([...dirty]))}catch(e){}
- saving=false;bar();if(dirty.size)setTimeout(commit,ok?300:5000)}
-function autoSave(){clearTimeout(aT);aT=setTimeout(commit,700)}
+ saving=false;bar();if(dirty.size)setTimeout(commit,ok?300:4000)}
+function autoSave(){clearTimeout(aT);aT=setTimeout(commit,450)}
+const flush=()=>{if(dirty.size){clearTimeout(aT);commit()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
 addEventListener('online',()=>{bar();autoSave()});addEventListener('offline',bar);
 addEventListener('beforeunload',e=>{if(dirty.size){e.preventDefault();e.returnValue=''}});
 function opts(a,v){return a.map(x=>`<option value="${esc(x)}"${x==v?' selected':''}>${esc(x)}</option>`).join('')}
@@ -330,7 +370,7 @@ async function runRoute(){const b=$('#rtb'),st=$('#rts'),say=t=>{if(st)st.textCo
   S.wish=S.wish.filter(w=>!ok.includes(w));save('plan');save('wish');tab='plan';render();window.scrollTo(0,0);
   toast('จัดเส้นทางแล้ว '+ok.length+' แห่ง'+(bad.length?' · หาพิกัดไม่เจอ '+bad.length+' แห่ง (ยังอยู่ในอยากไป)':'')+(M.real?'':' · ใช้ระยะทางตรง'))
  }catch(e){say('จัดเส้นทางไม่สำเร็จ: '+(e.message||e))}finally{if(b)b.disabled=false}}
-async function refresh(manual){if(!db){if(manual)toast('ยังไม่ได้เชื่อมระบบ');return}lastSync=Date.now();sub();await wait(900);if(manual)toast('อัปเดตข้อมูลล่าสุดแล้ว')}
+async function refresh(manual){if(!db){if(manual)toast('ยังไม่ได้เชื่อมระบบ');return}lastSync=Date.now();flush();sub();await wait(900);if(manual)toast('อัปเดตข้อมูลล่าสุดแล้ว')}
 function navCenter(){const n=$('#nav'),a=n.querySelector('.on');if(a)n.scrollTo({left:a.offsetLeft-(n.clientWidth-a.offsetWidth)/2,behavior:'smooth'})}
 function dragStart(){if(!DR)return;DR.on=true;dragY=DR.sy;document.body.classList.add('dragmode');if(navigator.vibrate)navigator.vibrate(14);const el=DR.el,r=el.getBoundingClientRect();
  if(DR.k==='chip'){DR.go=DR.sx-r.left;el.classList.add('dg');el.style.transform='scale(1.07)'}
@@ -364,7 +404,7 @@ function ptrInit(){const p=$('#ptr');let y0=0,dy=0,on=false,busy=false;
  document.addEventListener('touchend',async()=>{if(!on)return;on=false;p.style.transition='';const sv=p.querySelector('svg');if(sv)sv.style.transform='';
   if(dy>110&&!busy){busy=true;p.classList.add('spin');p.style.transform='translate(-50%,16px)';p.style.opacity=1;await refresh(true);p.classList.remove('spin');busy=false}p.style.opacity=0;p.style.transform='translate(-50%,-80px)'},{passive:true})}
 const PH={};
-const dget=p=>new Promise(res=>{if(!db)return res(null);try{db.doc(p).onSnapshot(z=>res(z.exists?z.data():null),()=>res(null))}catch(e){res(null)}});
+const dget=p=>new Promise(res=>{if(!db)return res(null);try{db.doc(p).get().then(res,()=>res(null))}catch(e){res(null)}});
 async function shrink(file,max,q){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=url}),r=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);return c.toDataURL('image/jpeg',q)}finally{URL.revokeObjectURL(url)}}
 async function shrinkQ(f){let q=.72,m=1280,d=await shrink(f,m,q);while(d.length>780000&&q>.4){q-=.08;m-=120;d=await shrink(f,m,q)}return d}
 async function addPhotos(files,item,top){if(!db){toast('ต้องเข้าสู่ระบบและเชื่อมระบบก่อนถึงจะอัปโหลดรูปได้');return}toast('กำลังอัปโหลดรูป…');let n=0;
@@ -424,7 +464,7 @@ fbk(){const cards=FBK.map((x,i)=>`<div class="fb"><img src="${AV[x.by==='a'?'a':
  return`<div class="card"><h3>ico:chat ส่ง Feedback</h3><p class="mu">บอกปัญหาหรืออยากให้ปรับอะไรในเว็บนี้ได้เลย</p><div class="row"><input id="fbn" placeholder="ชื่อ" value="${esc(ME.name||'')}"></div><div class="row"><textarea id="fbt" placeholder="พิมพ์ข้อความที่ต้องการแจ้ง…"></textarea></div><button class="btn wide" data-a="fbsend">ico:arrow ส่ง Feedback</button></div>`+(cards||'<p class="mu" style="text-align:center;margin:20px 0">ยังไม่มี Feedback</p>')},
 set(){const m=S.meta;return`<div class="card"><h3>⚙️ ตั้งค่าทริป</h3><div class="row">${f('meta.title','ชื่อทริป')}</div><div class="mu">ไอคอนทริป</div><div class="picker">${TRIPICONS.map(n=>`<button class="pk${S.meta.emoji==='ico:'+n?' on':''}" data-a="pick" data-n="${n}">ico:${n}</button>`).join('')}</div>
  <div class="mu">สีธีม</div><div class="colors">${PAL.map(([c,n])=>`<button class="crow${S.meta.color===c?' on':''}" data-a="col" data-c="${c}"><i style="background:${c}"></i><span>${n}</span><em></em></button>`).join('')}</div>
- <div class="setl"><button class="ghost" data-a="theme">ico:contrast สลับโหมดมืด/สว่าง</button><button class="ghost" data-a="room">ico:users เปลี่ยนรหัสห้อง</button><button class="ghost" data-a="logout">ico:out ออกจากระบบ</button>${TR.length>1?'<button class="ghost" data-a="deltrip">ico:trash ลบทริปนี้</button>':''}</div></div>`}};
+ <div class="mu" style="margin-top:14px">บัญชี: ${esc(ME.email||'-')}<br>รหัสห้อง: <b>${esc(ROOM||'-')}</b> (ต้องตรงกันทั้ง 2 เครื่อง)</div><div class="setl"><button class="ghost" data-a="theme">ico:contrast สลับโหมดมืด/สว่าง</button><button class="ghost" data-a="room">ico:users เปลี่ยนรหัสห้อง</button><button class="ghost" data-a="logout">ico:out ออกจากระบบ</button>${TR.length>1?'<button class="ghost" data-a="deltrip">ico:trash ลบทริปนี้</button>':''}</div></div>`}};
 function render(){const m=S.meta;setAc(m.color);$('#em').innerHTML=ic(esc(m.emoji));$('#me').innerHTML=ME.name?'<img src="'+AV[ME.k]+'" alt="">'+ME.name:'ยังไม่ได้เข้าสู่ระบบ';$('#ti').textContent=m.title;
  $('#st').textContent=live?'🟢 ซิงก์แล้ว':db?'⏳ กำลังเชื่อม':'📴 ในเครื่อง';
  const sc=$('#nav').scrollLeft;if(NT!==tab){NT=tab;$('#nav').innerHTML=ic(TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join(''))}$('#app').innerHTML=ic(V[tab]());bar();chips();navFix(sc);loadThumbs()}
@@ -503,9 +543,11 @@ async function initFB0(){if(!window.firebase)FBERR='โหลด Firebase ไม
  let room=(localStorage.getItem('tp_room_'+UID)||localStorage.getItem('tp_room')||'').trim();
  if(!room){try{const d=await fs.collection('users').doc(UID).get();if(d.exists)room=String(d.data().room||'').trim()}catch(e){}}
  if(!room)room=await askRoom();if(!room)return null;
- localStorage.setItem('tp_room_'+UID,room);fs.collection('users').doc(UID).set({room,email:ME.email},{merge:true}).catch(()=>{});
+ ROOM=room;localStorage.setItem('tp_room_'+UID,room);fs.collection('users').doc(UID).set({room,email:ME.email},{merge:true}).catch(()=>{});
  return{doc:p=>{const[c,d]=p.split('/'),r=fs.collection('rooms').doc(room).collection(c).doc(d);
-  return{set:x=>r.set(x),del:()=>r.delete(),onSnapshot:(cb,er)=>{r.get().then(z=>cb({exists:z.exists,data:()=>z.data(),fromCache:z.metadata.fromCache}),er);return()=>{}}}}}}
+  return{set:x=>r.set(x),del:()=>r.delete(),get:()=>r.get().then(z=>z.exists?z.data():null),
+   onSnapshot:(cb,er)=>r.onSnapshot({includeMetadataChanges:false},z=>cb({exists:z.exists,data:()=>z.data(),fromCache:z.metadata.fromCache,pending:z.metadata.hasPendingWrites}),er)}},
+  tx:(id,fn)=>{const r=fs.collection('rooms').doc(room).collection('trip').doc(id);return fs.runTransaction(async T=>{const z=await T.get(r);T.set(r,fn(z.exists?z.data():null))})}}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 (async()=>{try{db=await initFB();if(!db){render();return}render();sub();if(dirty.size)autoSave();return;
  tmr=setTimeout(()=>{if(!live){$('#st').textContent='📴 เชื่อมไม่ได้ (ใช้ข้อมูลในเครื่อง)'}},10000);
