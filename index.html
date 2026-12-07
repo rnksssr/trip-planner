@@ -261,28 +261,59 @@ function mPlan(B,L,R){if(B&&B.length===L.length&&L.length===R.length)return L.ma
  return mArr(B,L,R)}
 function merge3(id,B,L,R){if(R===undefined||R===null)return L;if(J(L)===J(R))return L;if(B!==null&&J(L)===J(B))return R;if(B!==null&&J(R)===J(B))return L;
  if(/(^|_)plan$/.test(id)&&Array.isArray(L)&&Array.isArray(R))return mPlan(Array.isArray(B)?B:null,L,R);return mVal(B===null?undefined:B,L,R)}
+
+/* ---- sync v17: stable item ids + delete list (tombstones) ---- */
+const RID=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x),objArr=v=>Array.isArray(v)&&v.some(isObj);
+const own=o=>{const c={};Object.keys(o).sort().forEach(k=>{if(k==='_i'||k==='_u'||objArr(o[k]))return;c[k]=o[k]});return c};
+const fnv=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const IK=x=>isObj(x)?(x._i||(x.id!=null?'#'+x.id:null)):null;
+function norm(arr,known){if(!Array.isArray(arr))return;const seen={};arr.forEach(x=>{if(!isObj(x))return;
+ if(!x._i&&x.id==null){const h='h'+fnv(J(own(x))),n=seen[h]=(seen[h]||0)+1;let id=h+'.'+n;if(known&&!known.has(id))id='r'+RID();x._i=id}
+ if(!x._u)x._u=1;Object.keys(x).forEach(k=>{if(objArr(x[k]))norm(x[k],known)})})}
+function collect(arr,par,m){m=m||new Map();(arr||[]).forEach(x=>{const k=IK(x);if(!k)return;m.set(k,{o:x,p:par,c:J(own(x))});Object.keys(x).forEach(f=>{if(objArr(x[f]))collect(x[f],k+'/'+f,m)})});return m}
+function getDel(id){try{return new Set(JSON.parse(localStorage.getItem('tp_del_'+id)||'[]'))}catch(e){return new Set()}}
+function setDel(id,D){try{localStorage.setItem('tp_del_'+id,J([...D].slice(-800)))}catch(e){}}
+function stamp(id,val){if(!Array.isArray(val))return;let prev=[];try{prev=JSON.parse(localStorage.getItem('tp_'+id)||'[]')}catch(e){}if(!Array.isArray(prev))prev=[];
+ norm(prev);const pm=collect(prev);norm(val,new Set(pm.keys()));const nm2=collect(val),now=Date.now();
+ nm2.forEach((e,k)=>{const q=pm.get(k);if(!q||q.c!==e.c||q.p!==e.p)e.o._u=now});
+ const D=getDel(id);let ch=false;pm.forEach((e,k)=>{if(!nm2.has(k)){D.add(k);D.add('c'+fnv(e.c));ch=true}});if(ch)setDel(id,D)}
+function dropLegacy(arr,D){if(!Array.isArray(arr))return arr;return arr.filter(x=>!(isObj(x)&&!x._i&&x.id==null&&D.has('c'+fnv(J(own(x)))))).map(x=>{if(isObj(x))Object.keys(x).forEach(k=>{if(objArr(x[k]))x[k]=dropLegacy(x[k],D)});return x})}
+function strip(arr,D){if(!Array.isArray(arr))return arr;return arr.filter(x=>!(IK(x)&&D.has(IK(x)))).map(x=>{if(!isObj(x))return x;const o=Object.assign({},x);Object.keys(o).forEach(k=>{if(objArr(o[k]))o[k]=strip(o[k],D)});return o})}
+function mA(L,R,D){if(![...L,...R].every(IK))return L;const rm=new Map(R.map(x=>[IK(x),x])),lm=new Map(L.map(x=>[IK(x),x])),out=[];
+ L.forEach(l=>{const k=IK(l);if(D.has(k))return;const r=rm.get(k);out.push(r?mO(l,r,D):l)});
+ R.forEach((r,i)=>{const k=IK(r);if(lm.has(k)||D.has(k))return;let at=-1;for(let j=i-1;j>=0&&at<0;j--){const pk=IK(R[j]);at=out.findIndex(y=>IK(y)===pk)}out.splice(at+1,0,r)});return out}
+function mO(l,r,D){const o=Object.assign({},(r._u||0)>(l._u||0)?r:l);Object.keys(o).forEach(k=>{const a=l[k],b=r[k];if(Array.isArray(a)&&Array.isArray(b)&&(objArr(a)||objArr(b)))o[k]=mA(a,b,D)});return o}
+function dedupe(arr){const best=new Map();collect(arr).forEach(()=>{});
+ const walk=(a,f)=>(a||[]).forEach(x=>{const k=IK(x);if(k)f(x,k);if(isObj(x))Object.keys(x).forEach(g=>{if(objArr(x[g]))walk(x[g],f)})});
+ walk(arr,(x,k)=>{const b=best.get(k);if(!b||(x._u||0)>(b._u||0))best.set(k,x)});
+ const cut=a=>a.filter(x=>{const k=IK(x);return!k||best.get(k)===x}).map(x=>{if(isObj(x))Object.keys(x).forEach(g=>{if(objArr(x[g]))x[g]=cut(x[g])});return x});return cut(arr)}
+function mergeDoc(id,B,L,R,D){if(R===undefined||R===null)return Array.isArray(L)?strip(L,D):L;
+ if(Array.isArray(L)&&Array.isArray(R)){R=dropLegacy(R,D);norm(L);norm(R);return dedupe(JSON.parse(J(mA(L,R,D))))}return merge3(id,B,L,R)}
 function idKey(id){if(id==='trips'||id==='feedback')return id;return KEYS.find(k=>docId(k)===id)}
 function applyLocal(id,v){try{localStorage.setItem('tp_'+id,J(v))}catch(e){}const k=idKey(id);if(!k)return;
  if(k==='trips'){if(J(TR)!==J(v)){TR=v;if(!TR.some(t=>t.id===cur)){cur=TR[0].id;loadTrip();sub()}softRender()}}
  else if(k==='feedback'){if(J(FBK)!==J(v)){FBK=v;softRender()}}else if(J(S[k])!==J(v)){S[k]=v;softRender()}}
-let SYNC={rx:0,tx:0,err:''};
+let SYNC={rx:0,tx:0,err:''},LC={};
 function onRemote(k,id,ex,d){if(id!==docId(k)&&k!=='trips'&&k!=='feedback')return;SYNC.rx=Date.now();
  if(!ex){if(live&&!dirty.has(id)){if(k==='trips'){if(TR.length>1){dirty.add(id);autoSave()}}else if(Array.isArray(S[k])&&S[k].length){dirty.add(id);autoSave()}}return}
  const R=CL(d.v);if(R===undefined)return;const t=d.t||0;ts[id]=t;bys[id]=d.by||'';
+ const D=getDel(id);(d.d||[]).forEach(x=>D.add(x));setDel(id,D);
  const bs=getBase(id);if(bs&&bs.t===t&&J(bs.v)===J(R))return;   // already seen this version
  const raw=localStorage.getItem('tp_'+id),L=raw?JSON.parse(raw):null;
- if(dirty.has(id)&&L!==null){const M=merge3(id,bs?bs.v:null,L,R);setBase(id,R,t);applyLocal(id,M);if(J(M)===J(R)){dirty.delete(id);try{localStorage.setItem('tp_dirty',J([...dirty]))}catch(e){}}else autoSave()}
- else{setBase(id,R,t);applyLocal(id,R)}}
+ if(dirty.has(id)&&L!==null){const M=mergeDoc(id,bs?bs.v:null,L,R,D);setBase(id,R,t);applyLocal(id,M);autoSave()}
+ else{const R0=Array.isArray(R)?dropLegacy(CL(R),D):R;if(Array.isArray(R0))norm(R0);const C=Array.isArray(R0)?strip(R0,D):R0;setBase(id,R,t);applyLocal(id,C);
+  if(J(C)!==J(R)||(d.d||[]).length<D.size){dirty.add(id);try{localStorage.setItem('tp_dirty',J([...dirty]))}catch(e){}autoSave()}}}
 function sub(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];if(!db)return;
  [...KEYS.map(k=>[k,docId(k)]),['trips','trips'],['feedback','feedback']].forEach(([k,id])=>unsubs.push(db.doc('trip/'+id).onSnapshot(z=>{
   if(z.fromCache===false){live=true;clearTimeout(tmr)}
   if(z.pending)return;onRemote(k,id,z.exists,z.exists?z.data():null);bar()},e=>{SYNC.err='อ่าน: '+(e.code||e.message)})))}
 async function poll(){if(!db||document.hidden)return;const list=[...KEYS.map(k=>[k,docId(k)]),['trips','trips'],['feedback','feedback']];
- await Promise.all(list.map(async([k,id])=>{try{const d=await db.doc('trip/'+id).srv();live=true;onRemote(k,id,!!d,d)}catch(e){SYNC.err='อ่าน: '+(e.code||e.message)}}))}
+ const st=Date.now();await Promise.all(list.map(async([k,id])=>{try{const d=await db.doc('trip/'+id).srv();live=true;if((LC[id]||0)>st||saving)return;onRemote(k,id,!!d,d)}catch(e){SYNC.err='อ่าน: '+(e.code||e.message)}}))}
 setInterval(poll,12000);
 const nm=x=>x==='a'?'ไอซ์':x==='b'?'พลอย':'ร่วม',rate=c=>!c||c==='THB'?1:(+S.meta.rates[c]||0),thb=e=>(+e.amt||0)*rate(e.cur),fm=n=>Math.round(n).toLocaleString('th-TH');
 function path(p){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];return[o,a[a.length-1]]}
-function save(k,q){const id=docId(k),val=k==='trips'?TR:k==='feedback'?FBK:S[k];try{localStorage.setItem('tp_'+id,JSON.stringify(val))}catch(e){}
+function save(k,q){const id=docId(k),val=k==='trips'?TR:k==='feedback'?FBK:S[k];try{stamp(id,val)}catch(e){}try{localStorage.setItem('tp_'+id,JSON.stringify(val))}catch(e){}
  dirty.add(id);try{localStorage.setItem('tp_dirty',JSON.stringify([...dirty]))}catch(e){}if(!q)render();autoSave()}
 let dirty=new Set(),ts={},bys={},lastBy='',aT=null,lastLocal=0,saving=false;
 try{JSON.parse(localStorage.getItem('tp_dirty')||'[]').forEach(k=>dirty.add(k));lastLocal=+localStorage.getItem('tp_ls')||0;lastBy=localStorage.getItem('tp_lb')||''}catch(e){}
@@ -293,11 +324,11 @@ function bar(){let l=lastLocal,w=lastBy;Object.keys(ts).forEach(i=>{if(ts[i]>l){
 let errShown=0;
 async function commit(){if(saving||!dirty.size)return;saving=true;const t=Date.now();let ok=true;
  if(db){for(const id of [...dirty]){try{const raw=localStorage.getItem('tp_'+id);if(!raw){dirty.delete(id);continue}const L=JSON.parse(raw);
-   const bs=getBase(id),B=bs?bs.v:null;let Wv=L;const TO=new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),10000));
-   try{await Promise.race([db.tx(id,c=>{Wv=c&&c.v!==undefined?merge3(id,B,L,c.v):L;return{v:Wv,t,by:ME.k,em:ME.email}}),TO])}
-   catch(e1){if(e1.code==='timeout')throw e1;Wv=L;await Promise.race([db.doc('trip/'+id).set({v:L,t,by:ME.k,em:ME.email}),TO])}
-   setBase(id,Wv,t);ts[id]=t;bys[id]=ME.k;SYNC.tx=Date.now();SYNC.err='';
-   const raw2=localStorage.getItem('tp_'+id);if(raw2===raw){dirty.delete(id);if(J(Wv)!==raw)applyLocal(id,Wv)}else applyLocal(id,merge3(id,L,JSON.parse(raw2),Wv))}
+   const bs=getBase(id),B=bs?bs.v:null,D=getDel(id);let Wv=L;const TO=new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),10000));
+   try{await Promise.race([db.tx(id,c=>{(c&&c.d||[]).forEach(x=>D.add(x));Wv=c&&c.v!==undefined?mergeDoc(id,B,L,c.v,D):mergeDoc(id,B,L,null,D);return{v:Wv,d:[...D].slice(-800),t,by:ME.k,em:ME.email}}),TO])}
+   catch(e1){if(e1.code==='timeout')throw e1;Wv=Array.isArray(L)?strip(L,D):L;await Promise.race([db.doc('trip/'+id).set({v:Wv,d:[...D].slice(-800),t,by:ME.k,em:ME.email}),TO])}
+   setDel(id,D);LC[id]=Date.now();setBase(id,Wv,t);ts[id]=t;bys[id]=ME.k;SYNC.tx=Date.now();SYNC.err='';
+   const raw2=localStorage.getItem('tp_'+id);if(raw2===raw){dirty.delete(id);if(J(Wv)!==raw)applyLocal(id,Wv)}else applyLocal(id,mergeDoc(id,L,JSON.parse(raw2),Wv,D))}
   catch(e){ok=false;SYNC.err='บันทึก: '+(e.code||e.message);if(e.code!=='timeout'&&Date.now()-errShown>60000){errShown=Date.now();toast(e.code==='permission-denied'?'Firebase ไม่อนุญาตให้บันทึก (permission-denied) · ต้องแก้ Rules ใน Firebase':'บันทึกขึ้นระบบไม่สำเร็จ ('+(e.code||'error')+')')}}}}else dirty.clear();
  if(ok){lastLocal=t;lastBy=ME.k;try{localStorage.setItem('tp_ls',t);localStorage.setItem('tp_lb',ME.k)}catch(e){}}
  try{localStorage.setItem('tp_dirty',JSON.stringify([...dirty]))}catch(e){}
