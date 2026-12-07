@@ -295,10 +295,10 @@ async function commit(){if(saving||!dirty.size)return;saving=true;const t=Date.n
  if(db){for(const id of [...dirty]){try{const raw=localStorage.getItem('tp_'+id);if(!raw){dirty.delete(id);continue}const L=JSON.parse(raw);
    const bs=getBase(id),B=bs?bs.v:null;let Wv=L;const TO=new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),10000));
    try{await Promise.race([db.tx(id,c=>{Wv=c&&c.v!==undefined?merge3(id,B,L,c.v):L;return{v:Wv,t,by:ME.k,em:ME.email}}),TO])}
-   catch(e1){if(e1.code==='timeout'||e1.code==='permission-denied')throw e1;Wv=L;await Promise.race([db.doc('trip/'+id).set({v:L,t,by:ME.k,em:ME.email}),TO])}
+   catch(e1){if(e1.code==='timeout')throw e1;Wv=L;await Promise.race([db.doc('trip/'+id).set({v:L,t,by:ME.k,em:ME.email}),TO])}
    setBase(id,Wv,t);ts[id]=t;bys[id]=ME.k;SYNC.tx=Date.now();SYNC.err='';
    const raw2=localStorage.getItem('tp_'+id);if(raw2===raw){dirty.delete(id);if(J(Wv)!==raw)applyLocal(id,Wv)}else applyLocal(id,merge3(id,L,JSON.parse(raw2),Wv))}
-  catch(e){ok=false;SYNC.err='บันทึก: '+(e.code||e.message);if(e.code!=='timeout'&&Date.now()-errShown>60000){errShown=Date.now();toast('บันทึกขึ้นระบบไม่สำเร็จ ('+(e.code||'error')+')')}}}}else dirty.clear();
+  catch(e){ok=false;SYNC.err='บันทึก: '+(e.code||e.message);if(e.code!=='timeout'&&Date.now()-errShown>60000){errShown=Date.now();toast(e.code==='permission-denied'?'Firebase ไม่อนุญาตให้บันทึก (permission-denied) · ต้องแก้ Rules ใน Firebase':'บันทึกขึ้นระบบไม่สำเร็จ ('+(e.code||'error')+')')}}}}else dirty.clear();
  if(ok){lastLocal=t;lastBy=ME.k;try{localStorage.setItem('tp_ls',t);localStorage.setItem('tp_lb',ME.k)}catch(e){}}
  try{localStorage.setItem('tp_dirty',JSON.stringify([...dirty]))}catch(e){}
  saving=false;if(dirty.size)setTimeout(commit,ok?300:4000)}
