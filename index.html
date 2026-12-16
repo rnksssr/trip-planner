@@ -212,6 +212,16 @@ label.mu{min-width:0;max-width:100%}
 .row:has(input[type=datetime-local])>label{flex:1 1 100%}
 input[type=datetime-local],input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-height:44px;text-align:left}
 .thumbs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}.thumbs .th{width:100%;height:auto;aspect-ratio:1}
+.sxcard{cursor:pointer}.sxcard h3{justify-content:flex-start}.sxv{margin-left:auto;display:grid;place-items:center;transition:transform .2s;color:var(--mu)}.sxv.on{transform:rotate(180deg)}
+.sxhint{font-size:12px;margin-top:4px;color:var(--ac)}
+.sxs{margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd2,var(--bd));cursor:default}.sxs h4{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:14.5px;color:var(--ac)}
+.sxd{background:color-mix(in srgb,var(--ac) 5%,var(--bg));border-radius:16px;padding:10px 12px;margin:8px 0}.sxh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:14px}.sxh b{display:flex;align-items:center;gap:6px}
+.sxi{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--ac) 8%,transparent);font-size:14px}.sxi:first-of-type{border-top:0}
+.sxt{min-width:46px;color:var(--ac);font-weight:600;font-variant-numeric:tabular-nums}.sxp{flex:1;min-width:0;word-break:break-word}.sxp small{display:block;color:var(--mu);font-size:12px}
+.sxm{font-weight:600;white-space:nowrap}.sxk{color:var(--ac)}.sxk .i{width:16px;height:16px}.sxi.dn .sxp{text-decoration:line-through;opacity:.6}.sxe{font-size:13px}
+.sxc{display:inline-block;width:10px;height:10px;border-radius:50%}
+.sxsum{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--soft);font-size:14px}.sxsum div{display:contents}.sxsum b{text-align:right}
+.sxh>span{white-space:nowrap}
 </style></head><body>
 <header><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
@@ -225,7 +235,7 @@ const T={day:()=>({date:'',items:[]}),item:()=>({time:'',place:'',note:'',map:''
 const CATS=['✈ ตั๋วเครื่องบิน','🏨 ที่พัก','🍜 อาหาร','🚗 รถ/เดินทาง','🛍 ช้อปปิ้ง','🎟 กิจกรรม','อื่นๆ'],BT=['✈️ เที่ยวบิน','🏨 โรงแรม','🚗 รถ','🎟 ตั๋ว/อื่นๆ'];
 let FBERR='',UID='',FS=null,ME={k:'a',email:'',name:''},bsub='flight',tab='plan',db=null,tmr=null,live=false;
 const DEF=JSON.parse(JSON.stringify(S));
-let ROOM='';let TR=[{id:'t1',title:'ทริปของเรา',emoji:'✈️'}],cur='t1',unsubs=[],FBK=[];
+let ROOM='',SUMX=false;let TR=[{id:'t1',title:'ทริปของเรา',emoji:'✈️'}],cur='t1',unsubs=[],FBK=[];
 try{const x=localStorage.getItem('tp_trips');if(x)TR=JSON.parse(x);cur=localStorage.getItem('tp_cur')||TR[0].id;if(!TR.some(t=>t.id==cur))cur=TR[0].id}catch(e){}
 const docId=k=>k==='trips'||k==='feedback'?k:(cur==='t1'?k:cur+'_'+k);
 try{FBK=JSON.parse(localStorage.getItem('tp_feedback')||'[]')}catch(e){}
@@ -490,7 +500,13 @@ fx(){const r=Object.entries(S.meta.rates);return`<div class="card"><h3>แปล
  <div class="card"><h3>เรตของฉัน (1 หน่วย = กี่บาท)</h3>${r.map(([c,v])=>`<div class="row"><b class="s" style="width:60px">${esc(c)}</b><input type="number" step="any" data-p="meta.rates.${c}" data-n="1" value="${v}"><button class="ghost s" data-a="delrate" data-c="${esc(c)}">🗑</button></div>`).join('')}
  <div class="row"><input id="nc" placeholder="สกุลเงิน เช่น EUR" maxlength="5"><input id="nr" type="number" step="any" placeholder="เรต"><button class="btn s" data-a="addrate">เพิ่ม</button></div></div>`},
 sum(){const tot=S.budget.reduce((s,e)=>s+thb(e),0),d=S.plan.length,n=S.plan.reduce((s,x)=>s+x.items.length,0);
- return`<div class="card"><h3>📊 สรุปทริป</h3><div class="row"><span>${d} วัน · ${n} กิจกรรม</span><span>ใช้จริง <b class="tot">฿${fm(tot)}</b></span></div>${d?`<div class="mu">เฉลี่ยวันละ ฿${fm(tot/d)}</div>`:''}</div>`+
+ const dt=x=>x?new Date(x).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'}):'';
+ let det='';if(SUMX){
+  const days=S.plan.map((x,j)=>`<div class="sxd"><div class="sxh"><b>วันที่ ${j+1}</b><span class="mu">${esc(dt(x.date))} · ${x.items.length} กิจกรรม</span></div>${x.items.length?x.items.map(it=>`<div class="sxi${it.done?' dn':''}"><span class="sxt">${esc(it.time||'—')}</span><span class="sxp">${esc(it.place||'(ไม่มีชื่อ)')}${it.note?`<small>${esc(it.note)}</small>`:''}</span>${it.done?'<span class="sxk">ico:check</span>':''}</div>`).join(''):'<div class="mu sxe">ยังไม่มีกิจกรรม</div>'}</div>`).join('')||'<div class="mu">ยังไม่มีแผนรายวัน</div>';
+  const g={};S.budget.forEach(e=>{const c=normCat(e.cat);(g[c]=g[c]||[]).push(e)});const bud=+S.meta.budget||0,pa=S.budget.filter(e=>e.by==='a').reduce((s,e)=>s+thb(e),0),pb=S.budget.filter(e=>e.by==='b').reduce((s,e)=>s+thb(e),0);
+  const ex=CATS.filter(c=>g[c]).map(c=>{const k=CATS.indexOf(c),sm=g[c].reduce((s,e)=>s+thb(e),0);return`<div class="sxd"><div class="sxh"><b><i class="sxc" style="background:${CCOL[k]}"></i>${esc(clab(c))}</b><span><b>฿${fm(sm)}</b> <small class="mu">${tot?Math.round(sm/tot*100):0}%</small></span></div>${g[c].map(e=>`<div class="sxi"><span class="sxp">${esc(e.desc||'(ไม่มีชื่อ)')}<small>${nm(e.by)}</small></span><span class="sxm">฿${fm(thb(e))}</span></div>`).join('')}</div>`}).join('')||'<div class="mu">ยังไม่มีค่าใช้จ่าย</div>';
+  det=`<div class="sxs"><h4>ico:calendar แผนรายวัน</h4>${days}</div><div class="sxs"><h4>ico:wallet ค่าใช้จ่าย</h4>${ex}<div class="sxsum">${bud?`<div><span>งบทั้งหมด</span><b>฿${fm(bud)}</b></div>`:''}<div><span>ใช้จริงรวม</span><b>฿${fm(tot)}</b></div>${bud?`<div><span>${tot>bud?'เกินงบ':'คงเหลือ'}</span><b class="${tot>bud?'neg':'pos'}">฿${fm(Math.abs(bud-tot))}</b></div>`:''}<div><span>${nm('a')} จ่าย</span><b>฿${fm(pa)}</b></div><div><span>${nm('b')} จ่าย</span><b>฿${fm(pb)}</b></div></div></div>`}
+ return`<div class="card sxcard" data-a="sumx"><h3>📊 สรุปทริป<span class="sxv${SUMX?' on':''}">ico:down</span></h3><div class="row"><span>${d} วัน · ${n} กิจกรรม</span><span>ใช้จริง <b class="tot">฿${fm(tot)}</b></span></div>${d?`<div class="mu">เฉลี่ยวันละ ฿${fm(tot/d)}</div>`:''}<div class="mu sxhint">${SUMX?'แตะเพื่อย่อ':'แตะเพื่อดูรายละเอียดวัน กิจกรรม และค่าใช้จ่าย'}</div>${det}</div>`+
  S.diary.map((x,i)=>x.ok?`<div class="mini wish"><div class="ic">ico:book</div><div class="mb"><b>${esc(x.date?new Date(x.date).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'}):'ไม่ระบุวัน')}</b><div class="mu">${esc((x.text||'').slice(0,160))||'&nbsp;'}</div></div>${phThumbs(x)}<div class="wa"><button class="ghost s" data-a="edit" data-p="diary.${i}">ico:pencil</button></div></div>`:`<div class="card"><div class="row"><input type="date" data-p="diary.${i}.date" value="${x.date}">${acts('diary',i,S.diary.length)}</div><textarea rows="4" data-p="diary.${i}.text" placeholder="วันนี้เกิดอะไรขึ้นบ้าง...">${esc(x.text)}</textarea>${phEdit(`diary.${i}`,x,'รูปภาพ')}<div class="row">${okb(`diary.${i}`)}</div></div>`).join('')+`<button class="btn" data-a="add" data-p="diary" data-t="diary">+ เขียนไดอารี่</button>`},
 mem(){const e=TR.filter(t=>t.end).sort((a,b)=>b.end-a.end);
  if(!e.length)return`<div class="card" style="text-align:center"><div class="big">🏆</div><h3>ยังไม่มีความทรงจำ</h3><p class="mu">เมื่อกด "จบทริป" ทริปจะมาอยู่ที่นี่ พร้อมสรุปค่าใช้จ่ายและไดอารี่</p></div>`;
@@ -540,6 +556,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  case'pick':{S.meta.emoji='ico:'+d.n;const x=TR.find(y=>y.id===cur);if(x){x.emoji=S.meta.emoji;save('trips')}save('meta');break}
  case'ok':{o[k].ok=true;save(top);commit();break}
  case'edit':{o[k].ok=false;save(top);break}
+ case'sumx':SUMX=!SUMX;render();break;
  case'trip':switchTrip(d.id);break;
  case'newtrip':{const id='t'+Date.now().toString(36),m=JSON.parse(JSON.stringify(S.meta));TR.push({id,title:'ทริปใหม่',emoji:'🧳'});save('trips');switchTrip(id);S.meta={...m,title:'ทริปใหม่',emoji:'🧳'};save('meta');tab='set';render();break}
  case'deltrip':{if(TR.length<2)break;if(pd==='trip'){pd=null;TR=TR.filter(x=>x.id!==cur);save('trips');switchTrip(TR[0].id)}else{pd='trip';t.textContent='แตะอีกครั้งเพื่อยืนยันลบทริปนี้';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
