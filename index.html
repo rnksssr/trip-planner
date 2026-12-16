@@ -310,7 +310,7 @@ const docId=k=>k==='trips'||k==='feedback'?k:(cur==='t1'?k:cur+'_'+k);
 try{FBK=JSON.parse(localStorage.getItem('tp_feedback')||'[]')}catch(e){}
 function loadTrip(){S=JSON.parse(JSON.stringify(DEF));KEYS.forEach(k=>{try{const v=localStorage.getItem('tp_'+docId(k));if(v)S[k]=JSON.parse(v)}catch(e){}})}
 loadTrip();
-function switchTrip(id){const ix=x=>TR.findIndex(t=>t.id===x),dir=ix(id)>ix(cur)?'l':'r';vt(()=>{cur=id;try{localStorage.setItem('tp_cur',id)}catch(e){}loadTrip();sub();render()},dir)}
+function switchTrip(id){cur=id;try{localStorage.setItem('tp_cur',id)}catch(e){}loadTrip();sub();render()}
 function chips(){const sg=JSON.stringify([TR.map(t=>[t.id,t.title,t.emoji,t.end]),cur]);if(sg===CSIG)return;CSIG=sg;$('#trips').innerHTML=ic(TR.filter(t=>!t.end||t.id===cur).map(t=>`<button class="chipb${t.id===cur?' on':''}" data-a="trip" data-id="${esc(t.id)}">${esc(t.emoji)} ${esc(t.title)}${t.end?' 🏁':''}</button>`).join('')+`<button class="chipb add" data-a="newtrip">＋ ทริปใหม่</button>`)}
 function softRender(){pend=true;kick(40)}
 
@@ -607,7 +607,7 @@ document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)retu
  if(ty==='checkbox'&&t.checked&&!RM){t.classList.add('fx-tick');const m=t.closest('.mini');if(m)m.classList.add('fx-done')}
  if(!dt){pend=true;kick(ty==='checkbox'?420:220)}});
 document.addEventListener('input',e=>{if(e.target.id=='fa'||e.target.id=='fc'){const a=+$('#fa').value||0,c=$('#fc').value;$('#fr').textContent='฿'+fm(a*rate(c))}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab)return;const ks=TABS.map(x=>x[0]),dir=ks.indexOf(d.tab)>ks.indexOf(tab)?'l':'r';const a=$('#app');if(document.startViewTransition&&!RM){vt(()=>{tab=d.tab;render()},dir)}else{tab=d.tab;render();a.classList.remove('in');void a.offsetWidth;a.classList.add('in');clearTimeout(inT);inT=setTimeout(()=>a.classList.remove('in'),450)}const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter();return}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab)return;tab=d.tab;render();const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter();return}
  const[o,k]=d.p?path(d.p):[],i=+d.i,top=d.p?d.p.split('.')[0]:'';
  switch(d.a){case'add':o[k].push(T[d.t]());if(d.t=='day'&&S.plan.length>1){const l=S.plan[S.plan.length-2].date;if(l){const x=new Date(l);x.setDate(x.getDate()+1);S.plan[S.plan.length-1].date=x.toISOString().slice(0,10)}}save(top);break;
  case'del':{const key=d.p+'.'+i;if(pd===key){pd=null;fxOut(t.closest('.mini,.card,.it,.row,.sxd'),()=>{o[k].splice(i,1);save(top)})}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
