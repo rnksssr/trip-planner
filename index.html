@@ -222,6 +222,75 @@ input[type=datetime-local],input[type=date],input[type=time]{-webkit-appearance:
 .sxc{display:inline-block;width:10px;height:10px;border-radius:50%}
 .sxsum{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--soft);font-size:14px}.sxsum div{display:contents}.sxsum b{text-align:right}
 .sxh>span{white-space:nowrap}
+
+/* ===== fx v20 ===== */
+/* view transitions: header & dock stay put, content slides/blur-morphs */
+header{view-transition-name:hdr}nav{view-transition-name:dock}#trips{view-transition-name:trips}#app{view-transition-name:app}
+::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(app){animation:vtOut .2s ease-in both}
+::view-transition-new(app){animation:vtIn .38s cubic-bezier(.16,1,.3,1) both}
+[data-dir=l]::view-transition-old(app){animation-name:vtOutL}[data-dir=l]::view-transition-new(app){animation-name:vtInL}
+[data-dir=r]::view-transition-old(app){animation-name:vtOutR}[data-dir=r]::view-transition-new(app){animation-name:vtInR}
+[data-dir=x]::view-transition-old(app){animation:vtFade .18s ease both}[data-dir=x]::view-transition-new(app){animation:none}
+@keyframes vtOut{to{opacity:0;transform:scale(.98);filter:blur(6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(8px)}}
+@keyframes vtOutL{to{opacity:0;transform:translateX(-36px) scale(.98);filter:blur(6px)}}
+@keyframes vtInL{from{opacity:0;transform:translateX(46px) scale(.985);filter:blur(8px)}}
+@keyframes vtOutR{to{opacity:0;transform:translateX(36px) scale(.98);filter:blur(6px)}}
+@keyframes vtInR{from{opacity:0;transform:translateX(-46px) scale(.985);filter:blur(8px)}}
+@keyframes vtFade{to{opacity:0}}
+/* header light sweep */
+header .sweep,header::before{pointer-events:none}
+header{background-size:200% 200%;animation:hdrShift 14s ease-in-out infinite alternate}
+@keyframes hdrShift{from{background-position:0% 40%}to{background-position:100% 60%}}
+#ti{position:relative}
+/* buttons: neon press ring + sheen */
+.btn{position:relative;overflow:hidden}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff55 48%,transparent 66%);transform:translateX(-120%);pointer-events:none}
+.btn:active::before{transform:translateX(120%);transition:transform .5s ease}
+.btn:active{box-shadow:0 0 0 5px color-mix(in srgb,var(--ac) 22%,transparent),var(--glow)}
+.ghost:active,.chipb:active{box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 16%,transparent)}
+.rip{background:radial-gradient(circle,color-mix(in srgb,var(--ac) 45%,#fff) 0%,transparent 70%)!important;opacity:.55}
+.btn .rip{background:radial-gradient(circle,#ffffffaa 0%,transparent 70%)!important}
+/* cards/rows press */
+.mini,.sxcard,.mem{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.mini:active,.sxcard:active,.mem:active{transform:scale(.985)}
+.mini:has(button:active),.mini:has(input:active){transform:none}
+/* nav: active pill glow pulse */
+#nav button.on{animation:dockOn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes dockOn{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+#nav button.on::after{content:"";position:absolute;inset:-3px;border-radius:inherit;box-shadow:0 0 18px 2px color-mix(in srgb,var(--ac) 55%,transparent);opacity:0;animation:dockGlow .9s ease-out}
+#nav button{position:relative}
+@keyframes dockGlow{30%{opacity:1}100%{opacity:0}}
+.chipb.on{animation:dockOn .45s cubic-bezier(.34,1.56,.64,1)}
+/* new / changed items: pop-in with scan glow */
+.fx-new{animation:fxNew .55s cubic-bezier(.16,1,.3,1) both;position:relative}
+.mini.fx-new::after,.card.fx-new::after,.it.fx-new::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--ac) 22%,transparent) 50%,transparent 80%);background-size:250% 100%;animation:fxScan .8s ease-out both}
+@keyframes fxNew{0%{opacity:0;transform:translateY(12px) scale(.96);filter:blur(4px)}60%{opacity:1;filter:blur(0)}100%{transform:none}}
+@keyframes fxScan{from{background-position:120% 0}to{background-position:-60% 0;opacity:0}}
+.th.fx-new{animation:fxPhoto .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes fxPhoto{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
+/* delete: shrink, blur, collapse */
+.fx-out{animation:fxOut .26s cubic-bezier(.4,0,.2,1) forwards;overflow:hidden;pointer-events:none}
+@keyframes fxOut{0%{max-height:var(--h);opacity:1}35%{transform:translateX(18px) scale(.97);opacity:.6;filter:blur(1px)}100%{max-height:0;opacity:0;transform:translateX(60px) scale(.9);filter:blur(6px);margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0}}
+.fx-pout{animation:fxPout .24s ease-in forwards}@keyframes fxPout{to{opacity:0;transform:scale(.4) rotate(8deg);filter:blur(4px)}}
+/* checkbox tick burst */
+input[type=checkbox]{position:relative}
+.fx-tick{animation:fxTick .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fxTick{0%{transform:scale(.7)}50%{transform:scale(1.25);box-shadow:0 0 0 8px color-mix(in srgb,var(--ac) 25%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 14px transparent}}
+.mini.fx-done .mb b{background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;animation:fxStrike .4s ease forwards}
+@keyframes fxStrike{to{background-size:100% 1.5px}}
+/* popups, lightbox, toast */
+.ov{animation:ovIn .25s ease both}.ov .sheet{animation:sheetIn .42s cubic-bezier(.16,1,.3,1) both}
+@keyframes ovIn{from{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+@keyframes sheetIn{from{opacity:0;transform:translateY(30px) scale(.94);filter:blur(6px)}}
+.lb{animation:ovIn .22s ease both}.lb img{animation:lbIn .38s cubic-bezier(.16,1,.3,1) both}
+@keyframes lbIn{from{opacity:0;transform:scale(.82);filter:blur(8px)}}
+.toast{animation:toastIn .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,24px) scale(.9);filter:blur(6px)}}
+/* summary expand chevron */
+.sxs{animation:fxNew .45s cubic-bezier(.16,1,.3,1) both}.sxs+.sxs{animation-delay:.06s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <header><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
@@ -241,7 +310,7 @@ const docId=k=>k==='trips'||k==='feedback'?k:(cur==='t1'?k:cur+'_'+k);
 try{FBK=JSON.parse(localStorage.getItem('tp_feedback')||'[]')}catch(e){}
 function loadTrip(){S=JSON.parse(JSON.stringify(DEF));KEYS.forEach(k=>{try{const v=localStorage.getItem('tp_'+docId(k));if(v)S[k]=JSON.parse(v)}catch(e){}})}
 loadTrip();
-function switchTrip(id){cur=id;try{localStorage.setItem('tp_cur',id)}catch(e){}loadTrip();sub();render()}
+function switchTrip(id){const ix=x=>TR.findIndex(t=>t.id===x),dir=ix(id)>ix(cur)?'l':'r';vt(()=>{cur=id;try{localStorage.setItem('tp_cur',id)}catch(e){}loadTrip();sub();render()},dir)}
 function chips(){const sg=JSON.stringify([TR.map(t=>[t.id,t.title,t.emoji,t.end]),cur]);if(sg===CSIG)return;CSIG=sg;$('#trips').innerHTML=ic(TR.filter(t=>!t.end||t.id===cur).map(t=>`<button class="chipb${t.id===cur?' on':''}" data-a="trip" data-id="${esc(t.id)}">${esc(t.emoji)} ${esc(t.title)}${t.end?' 🏁':''}</button>`).join('')+`<button class="chipb add" data-a="newtrip">＋ ทริปใหม่</button>`)}
 function softRender(){pend=true;kick(40)}
 
@@ -517,21 +586,31 @@ fbk(){const cards=FBK.map((x,i)=>`<div class="fb"><img src="${AV[x.by==='a'?'a':
 set(){const m=S.meta;return`<div class="card"><h3>⚙️ ตั้งค่าทริป</h3><div class="row">${f('meta.title','ชื่อทริป')}</div><div class="mu">ไอคอนทริป</div><div class="picker">${TRIPICONS.map(n=>`<button class="pk${S.meta.emoji==='ico:'+n?' on':''}" data-a="pick" data-n="${n}">ico:${n}</button>`).join('')}</div>
  <div class="mu">สีธีม</div><div class="colors">${PAL.map(([c,n])=>`<button class="crow${S.meta.color===c?' on':''}" data-a="col" data-c="${c}"><i style="background:${c}"></i><span>${n}</span><em></em></button>`).join('')}</div>
  <div class="mu" style="margin-top:14px">บัญชี: ${esc(ME.email||'-')}<br>รหัสห้อง: <b>${esc(ROOM||'-')}</b> (ต้องตรงกันทั้ง 2 เครื่อง)<br>รับข้อมูลล่าสุด: ${SYNC.rx?new Date(SYNC.rx).toLocaleTimeString('th-TH'):'ยังไม่ได้รับ'} · ส่งล่าสุด: ${SYNC.tx?new Date(SYNC.tx).toLocaleTimeString('th-TH'):'-'} · รอส่ง: ${dirty.size}${SYNC.err?'<br><span style="color:#e5484d">ปัญหา: '+esc(SYNC.err)+'</span>':''}</div><div class="setl"><button class="ghost" data-a="theme">ico:contrast สลับโหมดมืด/สว่าง</button><button class="ghost" data-a="room">ico:users เปลี่ยนรหัสห้อง</button><button class="ghost" data-a="logout">ico:out ออกจากระบบ</button>${TR.length>1?'<button class="ghost" data-a="deltrip">ico:trash ลบทริปนี้</button>':''}</div></div>`}};
-function render(){const m=S.meta;setAc(m.color);$('#em').innerHTML=ic(esc(m.emoji));$('#me').innerHTML=ME.name?'<img src="'+AV[ME.k]+'" alt="">'+ME.name:'ยังไม่ได้เข้าสู่ระบบ';$('#ti').textContent=m.title;
+
+/* ---- fx v20: transitions & micro-interactions ---- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let FXON=false,FXK=null;
+function vt(fn,dir){if(RM||!document.startViewTransition){fn();return}document.documentElement.dataset.dir=dir||'';try{const v=document.startViewTransition(()=>{fn()});v.finished.finally(()=>{document.documentElement.dataset.dir=''})}catch(e){fn()}}
+const fxKey=el=>el.className.replace(/\bfx-\S+/g,'')+'|'+(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,160)+'|'+[...el.querySelectorAll('[data-id]')].map(x=>x.dataset.id).join(',');
+const FXSEL='#app .mini,#app .card,#app .th,#app .it,#app .sxd,#app .mem';
+function fxBefore(){if(RM)return null;const m=new Map();document.querySelectorAll(FXSEL).forEach(el=>{const k=fxKey(el);m.set(k,(m.get(k)||0)+1)});return m}
+function fxAfter(prev){if(!prev||!FXON)return;let n=0;document.querySelectorAll(FXSEL).forEach(el=>{const k=fxKey(el),c=prev.get(k)||0;if(c>0){prev.set(k,c-1);return}if(n++<6&&!el.closest('.fx-new')){el.classList.add('fx-new');el.addEventListener('animationend',()=>el.classList.remove('fx-new'),{once:true})}})}
+function fxOut(el,fn){if(RM||!el){fn();return}const h=el.offsetHeight;el.style.setProperty('--h',h+'px');el.classList.add('fx-out');setTimeout(fn,260)}
+function render(){const fxp=FXON?fxBefore():null;const m=S.meta;setAc(m.color);$('#em').innerHTML=ic(esc(m.emoji));$('#me').innerHTML=ME.name?'<img src="'+AV[ME.k]+'" alt="">'+ME.name:'ยังไม่ได้เข้าสู่ระบบ';$('#ti').textContent=m.title;
  $('#st').textContent=live?'🟢 ซิงก์แล้ว':db?'⏳ กำลังเชื่อม':'📴 ในเครื่อง';
- const sc=$('#nav').scrollLeft;if(NT!==tab){NT=tab;$('#nav').innerHTML=ic(TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join(''))}$('#app').innerHTML=ic(V[tab]());bar();chips();navFix(sc);loadThumbs()}
+ const sc=$('#nav').scrollLeft;if(NT!==tab){NT=tab;$('#nav').innerHTML=ic(TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join(''))}$('#app').innerHTML=ic(V[tab]());bar();chips();navFix(sc);loadThumbs();fxAfter(fxp);FXON=false}
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;const[o,k]=path(p),ty=t.type,dt=/^(date|time|datetime-local)$/.test(ty);
  o[k]=ty=='checkbox'?t.checked:t.dataset.n?(+t.value||0):t.value;
  if(p==='meta.title'||p==='meta.emoji'){const x=TR.find(y=>y.id===cur);if(x){x[k]=o[k];save('trips',true)}}
  if(ty==='checkbox'){const m=t.closest('.mini,.row');if(m)m.classList.toggle('done',t.checked)}
  if(dt)t.setAttribute('value',t.value);
  save(p.split('.')[0],true);
- if(!dt){pend=true;kick(ty==='checkbox'?40:220)}});
+ if(ty==='checkbox'&&t.checked&&!RM){t.classList.add('fx-tick');const m=t.closest('.mini');if(m)m.classList.add('fx-done')}
+ if(!dt){pend=true;kick(ty==='checkbox'?420:220)}});
 document.addEventListener('input',e=>{if(e.target.id=='fa'||e.target.id=='fc'){const a=+$('#fa').value||0,c=$('#fc').value;$('#fr').textContent='฿'+fm(a*rate(c))}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;const d=t.dataset;if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){tab=d.tab;render();const a=$('#app');a.classList.remove('in');void a.offsetWidth;a.classList.add('in');clearTimeout(inT);inT=setTimeout(()=>a.classList.remove('in'),450);const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter();return}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab)return;const ks=TABS.map(x=>x[0]),dir=ks.indexOf(d.tab)>ks.indexOf(tab)?'l':'r';const a=$('#app');if(document.startViewTransition&&!RM){vt(()=>{tab=d.tab;render()},dir)}else{tab=d.tab;render();a.classList.remove('in');void a.offsetWidth;a.classList.add('in');clearTimeout(inT);inT=setTimeout(()=>a.classList.remove('in'),450)}const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter();return}
  const[o,k]=d.p?path(d.p):[],i=+d.i,top=d.p?d.p.split('.')[0]:'';
  switch(d.a){case'add':o[k].push(T[d.t]());if(d.t=='day'&&S.plan.length>1){const l=S.plan[S.plan.length-2].date;if(l){const x=new Date(l);x.setDate(x.getDate()+1);S.plan[S.plan.length-1].date=x.toISOString().slice(0,10)}}save(top);break;
- case'del':{const key=d.p+'.'+i;if(pd===key){pd=null;o[k].splice(i,1);save(top)}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
+ case'del':{const key=d.p+'.'+i;if(pd===key){pd=null;fxOut(t.closest('.mini,.card,.it,.row,.sxd'),()=>{o[k].splice(i,1);save(top)})}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
  case'mv':{const a=o[k],j=i+ +d.d;[a[i],a[j]]=[a[j],a[i]];save(top)}break;
  case'addl':{const c=T.list();c.own=d.o;S.list.push(c);save('list')}break;
  case'heart':S.wish[i][d.w]=!S.wish[i][d.w];save('wish');break;
@@ -544,8 +623,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  case'reopen':{const x=TR.find(y=>y.id===d.id);if(x){delete x.end;delete x.sm;save('trips');commit();switchTrip(d.id);tab='plan';render()}break}
  case'phadd':{const item=o[k],cam=d.cam,top0=top,inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(cam)inp.setAttribute('capture','environment');else inp.multiple=true;inp.onchange=()=>{if(inp.files&&inp.files.length)addPhotos([...inp.files],item,top0)};inp.click();break}
  case'phview':lightbox(d.id);break;
- case'phdel':{const key='ph'+d.id;if(pd===key){pd=null;const it=o[k];it.ph=(it.ph||[]).filter(x=>x!==d.id);save(top);if(db)['photos/'+d.id,'photos/'+d.id+'_t'].forEach(q=>{try{db.doc(q).del().catch(()=>{})}catch(e){}})}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
- case'backwish':{const it=o[k],w={name:it.place||'',a:!!it.wa,b:!!it.wb,ok:true};if(it.lat){w.lat=it.lat;w.lng=it.lng}S.wish.push(w);o.splice(+k,1);save('plan');save('wish');toast('ย้ายกลับไปที่ “อยากไป” แล้ว');break}
+ case'phdel':{const key='ph'+d.id;if(pd===key){pd=null;const pe=t.closest('.thw');if(pe&&!RM)pe.classList.add('fx-pout');const it=o[k];setTimeout(()=>{it.ph=(it.ph||[]).filter(x=>x!==d.id);save(top)},RM?0:240);if(db)['photos/'+d.id,'photos/'+d.id+'_t'].forEach(q=>{try{db.doc(q).del().catch(()=>{})}catch(e){}})}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
+ case'backwish':{const el=t.closest('.mini,.card');fxOut(el,()=>{const it=o[k],w={name:it.place||'',a:!!it.wa,b:!!it.wb,ok:true};if(it.lat){w.lat=it.lat;w.lng=it.lng}S.wish.push(w);o.splice(+k,1);save('plan');save('wish');toast('ย้ายกลับไปที่ “อยากไป” แล้ว')});break}
  case'route':runRoute();break;
  case'fbsend':{const n=($('#fbn').value||'').trim(),tx=($('#fbt').value||'').trim();if(!tx){toast('พิมพ์ข้อความก่อนส่ง');break}FBK.unshift({id:'f'+Date.now().toString(36),name:n||ME.name||'ไม่ระบุชื่อ',text:tx,t:Date.now(),by:ME.k});save('feedback');toast('ส่ง Feedback แล้ว');break}
  case'fbdel':{if(pd==='fb'+i){pd=null;FBK.splice(i,1);save('feedback')}else{pd='fb'+i;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
@@ -554,9 +633,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  case'logout':try{firebase.auth().signOut()}catch(e){}setTimeout(()=>location.reload(),300);break;
  case'room':if(confirm('เปลี่ยนรหัสห้อง? ระบบจะถามรหัสใหม่')){localStorage.removeItem('tp_room');localStorage.removeItem('tp_room_'+UID);try{FS.collection('users').doc(UID).delete().catch(()=>{})}catch(e){}setTimeout(()=>location.reload(),500)}break;
  case'pick':{S.meta.emoji='ico:'+d.n;const x=TR.find(y=>y.id===cur);if(x){x.emoji=S.meta.emoji;save('trips')}save('meta');break}
- case'ok':{o[k].ok=true;save(top);commit();break}
- case'edit':{o[k].ok=false;save(top);break}
- case'sumx':SUMX=!SUMX;render();break;
+ case'ok':{vt(()=>{o[k].ok=true;save(top)},'x');commit();break}
+ case'edit':{vt(()=>{o[k].ok=false;save(top)},'x');break}
+ case'sumx':vt(()=>{SUMX=!SUMX;render()},'x');break;
  case'trip':switchTrip(d.id);break;
  case'newtrip':{const id='t'+Date.now().toString(36),m=JSON.parse(JSON.stringify(S.meta));TR.push({id,title:'ทริปใหม่',emoji:'🧳'});save('trips');switchTrip(id);S.meta={...m,title:'ทริปใหม่',emoji:'🧳'};save('meta');tab='set';render();break}
  case'deltrip':{if(TR.length<2)break;if(pd==='trip'){pd=null;TR=TR.filter(x=>x.id!==cur);save('trips');switchTrip(TR[0].id)}else{pd='trip';t.textContent='แตะอีกครั้งเพื่อยืนยันลบทริปนี้';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
