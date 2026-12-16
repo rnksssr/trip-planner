@@ -291,6 +291,12 @@ input[type=checkbox]{position:relative}
 /* summary expand chevron */
 .sxs{animation:fxNew .45s cubic-bezier(.16,1,.3,1) both}.sxs+.sxs{animation-delay:.06s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.seg{cursor:pointer;transition:stroke-width .2s,opacity .2s}.don.dim .seg{opacity:.35}.don.dim .seg.hi{opacity:1;stroke-width:26}
+.lg[data-a]{cursor:pointer}
+.stip{position:fixed;z-index:200;min-width:150px;max-width:220px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid color-mix(in srgb,var(--cc) 40%,var(--bd));box-shadow:0 12px 30px -8px color-mix(in srgb,var(--cc) 55%,#0005);pointer-events:none;animation:stIn .28s cubic-bezier(.16,1,.3,1) both}
+@keyframes stIn{from{opacity:0;transform:translateY(8px) scale(.9);filter:blur(4px)}}
+.sth{display:flex;align-items:center;gap:7px;font-size:13.5px}.sth i{width:10px;height:10px;border-radius:50%;background:var(--cc);box-shadow:0 0 8px var(--cc)}
+.stv{font-size:22px;font-weight:700;margin:4px 0 2px;color:var(--cc)}.stp{font-size:12.5px;color:var(--mu)}.stp span{font-weight:700;color:var(--tx)}
 </style></head><body>
 <header><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
@@ -539,9 +545,9 @@ plan(){const ended=(TR.find(x=>x.id===cur)||{}).end;
   return`<div class="it" data-dr="${i},${j}"><div class="row">${f(`${p}.place`,'ชื่อสถานที่ / กิจกรรม')}</div><div class="row"><input type="time" data-p="${p}.time" value="${it.time}" style="max-width:130px">${acts(`plan.${i}.items`,j,d.items.length)}</div><div class="row">${f(`${p}.note`,'โน้ต')}</div><div class="row">${f(`${p}.map`,'วางลิงก์แผนที่ (ไม่ใส่ก็ได้)')}</div><div class="row"><label class="chkl"><input type="checkbox" data-p="${p}.done"${it.done?' checked':''}> ไปมาแล้ว</label></div><div class="row"><button class="btn" data-a="ok" data-p="${p}">ico:check เสร็จ</button><button class="ghost s" data-a="backwish" data-p="${p}">ico:undo กลับไปอยากไป</button></div></div>`}).join('')+`</div><button class="ghost" data-a="add" data-p="plan.${i}.items" data-t="item">+ เพิ่มกิจกรรม</button></div>`}).join('')+`<button class="btn" data-a="add" data-p="plan" data-t="day">+ เพิ่มวัน</button> ${ended?'<span class="chip">ico:flag ทริปนี้จบแล้ว</span>':'<button class="ghost endb" data-a="endtrip">ico:flag จบทริป</button>'}`},
 budget(){const bud=+S.meta.budget||0,cat={};let tot=0;S.budget.forEach(e=>{const t=thb(e);tot+=t;const c=normCat(e.cat);cat[c]=(cat[c]||0)+t});
  const left=bud-tot,over=bud>0&&left<0,base=Math.max(bud,tot,1),R0=64,C=2*Math.PI*R0;let acc=0;
- const segs=CATS.map((c,k)=>[k,cat[c]||0]).filter(x=>x[1]>0).map(([k,v])=>{const len=v/base*C,d=Math.max(len-23,.1),o=acc+10;acc+=len;return`<circle class="seg" cx="90" cy="90" r="${R0}" fill="none" stroke="${CCOL[k]}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${d} ${C}" stroke-dashoffset="${-o}" transform="rotate(-90 90 90)"/>`}).join('');
+ const segs=CATS.map((c,k)=>[k,cat[c]||0]).filter(x=>x[1]>0).map(([k,v])=>{const len=v/base*C,d=Math.max(len-23,.1),o=acc+10;acc+=len;return`<circle class="seg" data-a="seg" data-k="${k}" data-v="${v}" data-t="${tot}" cx="90" cy="90" r="${R0}" fill="none" stroke="${CCOL[k]}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${d} ${C}" stroke-dashoffset="${-o}" transform="rotate(-90 90 90)"/>`}).join('');
  const mid=bud>0?`<text x="90" y="82" text-anchor="middle" class="dl">${over?'เกินงบ':'เหลือ'}</text><text x="90" y="108" text-anchor="middle" class="dv${over?' neg':''}">฿${fm(Math.abs(left))}</text>`:`<text x="90" y="82" text-anchor="middle" class="dl">ใช้ไปแล้ว</text><text x="90" y="108" text-anchor="middle" class="dv">฿${fm(tot)}</text>`;
- const leg=CATS.map((c,k)=>[c,k,cat[c]||0]).filter(x=>x[2]>0).map(([c,k,v])=>`<span class="lg"><i style="background:${CCOL[k]}"></i>${esc(c)} ฿${fm(v)} <small>${tot?Math.round(v/tot*100):0}%</small></span>`).join('');
+ const leg=CATS.map((c,k)=>[c,k,cat[c]||0]).filter(x=>x[2]>0).map(([c,k,v])=>`<span class="lg" data-a="seg" data-k="${k}" data-v="${v}" data-t="${tot}"><i style="background:${CCOL[k]}"></i>${esc(c)} ฿${fm(v)} <small>${tot?Math.round(v/tot*100):0}%</small></span>`).join('');
  const hero=`<div class="card"><label class="mu">งบทริปทั้งหมด (บาท)<input type="number" inputmode="decimal" data-p="meta.budget" data-n="1" value="${bud||''}" placeholder="เช่น 10000"></label><div class="don"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="${R0}" fill="none" style="stroke:var(--bd)" stroke-width="20"/>${segs}${mid}</svg></div>
  <div class="bstat"><div><span>งบทั้งหมด</span><b>฿${fm(bud)}</b></div><div><span>ใช้ไปแล้ว</span><b>฿${fm(tot)}</b></div><div><span>${over?'เกินงบ':'คงเหลือ'}</span><b class="${over?'neg':'pos'}">฿${fm(Math.abs(left))}</b></div></div>${bud>0?`<div class="mu" style="text-align:center">ใช้ไป ${Math.round(tot/bud*100)}% ของงบ</div>`:''}<div class="legend">${leg}</div></div>`;
  const rows=S.budget.map((e,i)=>{const p=`budget.${i}`,c=normCat(e.cat),k=CATS.indexOf(c);
@@ -607,7 +613,15 @@ document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)retu
  if(ty==='checkbox'&&t.checked&&!RM){t.classList.add('fx-tick');const m=t.closest('.mini');if(m)m.classList.add('fx-done')}
  if(!dt){pend=true;kick(ty==='checkbox'?420:220)}});
 document.addEventListener('input',e=>{if(e.target.id=='fa'||e.target.id=='fc'){const a=+$('#fa').value||0,c=$('#fc').value;$('#fr').textContent='฿'+fm(a*rate(c))}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab)return;tab=d.tab;render();const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter();return}
+function segTip(t,e){document.querySelectorAll('.stip').forEach(x=>x.remove());document.querySelectorAll('.seg.hi,.don.dim').forEach(x=>x.classList.remove('hi','dim'));
+ if(!t)return;const d=t.dataset,k=+d.k,v=+d.v,tt=+d.t,c=CATS[k],bud=+S.meta.budget||0,n=S.budget.filter(x=>normCat(x.cat)===c).length;
+ const sg=document.querySelector('.seg[data-k="'+k+'"]');if(sg){sg.classList.add('hi');const dn=sg.closest('.don');if(dn)dn.classList.add('dim')}
+ const el=document.createElement('div');el.className='stip';el.style.setProperty('--cc',CCOL[k]);
+ el.innerHTML=ic(`<div class="sth"><i></i><b>${esc(clab(c))}</b></div><div class="stv">฿${fm(v)}</div><div class="stp"><span>${tt?(v/tt*100).toFixed(1):0}%</span> ของที่ใช้ไป</div>${bud?`<div class="stp">${(v/bud*100).toFixed(1)}% ของงบทั้งหมด</div>`:''}<div class="stp">${n} รายการ</div>`);
+ document.body.append(el);const w=el.offsetWidth,h=el.offsetHeight,x=e.clientX,y=e.clientY;let L=x+14,T=y-h-14;if(L+w>innerWidth-10)L=x-w-14;if(L<10)L=10;if(T<10)T=y+18;el.style.left=L+'px';el.style.top=T+'px';
+ clearTimeout(segTip.tm);segTip.tm=setTimeout(()=>segTip(null),4000)}
+addEventListener('scroll',()=>{if(document.querySelector('.stip'))segTip(null)},{passive:true});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t||t.dataset.a!=='seg')segTip(null);if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab)return;tab=d.tab;render();const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter();return}
  const[o,k]=d.p?path(d.p):[],i=+d.i,top=d.p?d.p.split('.')[0]:'';
  switch(d.a){case'add':o[k].push(T[d.t]());if(d.t=='day'&&S.plan.length>1){const l=S.plan[S.plan.length-2].date;if(l){const x=new Date(l);x.setDate(x.getDate()+1);S.plan[S.plan.length-1].date=x.toISOString().slice(0,10)}}save(top);break;
  case'del':{const key=d.p+'.'+i;if(pd===key){pd=null;fxOut(t.closest('.mini,.card,.it,.row,.sxd'),()=>{o[k].splice(i,1);save(top)})}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
@@ -635,6 +649,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  case'pick':{S.meta.emoji='ico:'+d.n;const x=TR.find(y=>y.id===cur);if(x){x.emoji=S.meta.emoji;save('trips')}save('meta');break}
  case'ok':{vt(()=>{o[k].ok=true;save(top)},'x');commit();break}
  case'edit':{vt(()=>{o[k].ok=false;save(top)},'x');break}
+ case'seg':segTip(t,e);break;
  case'sumx':vt(()=>{SUMX=!SUMX;render()},'x');break;
  case'trip':switchTrip(d.id);break;
  case'newtrip':{const id='t'+Date.now().toString(36),m=JSON.parse(JSON.stringify(S.meta));TR.push({id,title:'ทริปใหม่',emoji:'🧳'});save('trips');switchTrip(id);S.meta={...m,title:'ทริปใหม่',emoji:'🧳'};save('meta');tab='set';render();break}
