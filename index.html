@@ -299,9 +299,14 @@ input[type=checkbox]{position:relative}
 @keyframes stIn{from{opacity:0;transform:translateY(8px) scale(.9);filter:blur(4px)}}
 .sth{display:flex;align-items:center;gap:7px;font-size:13.5px}.sth i{width:10px;height:10px;border-radius:50%;background:var(--cc);box-shadow:0 0 8px var(--cc)}
 .stv{font-size:22px;font-weight:700;margin:4px 0 2px;color:var(--cc)}.stp{font-size:12.5px;color:var(--mu)}.stp span{font-weight:700;color:var(--tx)}
-#nav b.lift{animation:lift .5s cubic-bezier(.3,.7,.3,1)}@keyframes lift{35%{transform:translateY(-7px) scale(1.14)}65%{transform:translateY(1.5px) scale(.97)}}
 /* already at top: one soft nudge. Uses "top", not transform, so iPhone does not turn the page into one big layer */
 #app{position:relative}#app.nudge{animation:nudge .34s}@keyframes nudge{0%{top:0;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{top:9px;animation-timing-function:cubic-bezier(.4,0,.2,1)}100%{top:0}}
+/* tap the current tab again: light runs diagonally along the icon strokes and letters only */
+#nav .gl{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px color-mix(in srgb,var(--ac) 35%,#fff))}
+#nav .gl>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 9px 6px;color:#fff;-webkit-mask:linear-gradient(118deg,transparent 40%,#000 48%,#000 52%,transparent 60%) 100% 0/320% 100% no-repeat;mask:linear-gradient(118deg,transparent 40%,#000 48%,#000 52%,transparent 60%) 100% 0/320% 100% no-repeat;animation:shine .85s cubic-bezier(.45,.05,.35,1) both}
+#nav button.on .gl .i{fill:none;stroke-width:2.3}
+#nav button.on:active{transform:none}
+@keyframes shine{from{-webkit-mask-position:80% 0;mask-position:80% 0}to{-webkit-mask-position:8% 0;mask-position:8% 0}}
 </style></head><body>
 <header><i class="hbg"></i><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
@@ -649,7 +654,9 @@ document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)retu
  if(!dt){pend=true;kick(ty==='checkbox'?420:220)}});
 document.addEventListener('input',e=>{if(e.target.id=='fa'||e.target.id=='fc'){const a=+$('#fa').value||0,c=$('#fc').value;$('#fr').textContent='฿'+fm(a*rate(c))}});
 /* tap the current tab again: the browser's own smooth scroll (keeps long pages painted on iPhone) */
-function toTop(btn){const b=btn&&btn.querySelector('b');if(b){b.classList.remove('lift');void b.offsetWidth;b.classList.add('lift');b.addEventListener('animationend',()=>b.classList.remove('lift'),{once:true})}
+function shine(b){if(!b||RM)return;b.querySelectorAll('.gl').forEach(x=>x.remove());const g=document.createElement('span'),h=document.createElement('span');g.className='gl';g.setAttribute('aria-hidden','true');b.childNodes.forEach(n=>{if(!(n.classList&&n.classList.contains('rip')))h.append(n.cloneNode(true))});h.querySelectorAll('.pop').forEach(x=>x.classList.remove('pop'));g.append(h);b.append(g);
+ if(b._dim)b._dim.cancel();const c='var(--on)',d='color-mix(in srgb,var(--on) 50%,transparent)';b._dim=b.animate([{color:c},{color:d,offset:.22},{color:d,offset:.6},{color:c}],{duration:850,easing:'ease-in-out'});h.addEventListener('animationend',()=>g.remove(),{once:true})}
+function toTop(btn){shine(btn);
  if(window.scrollY<4){const p=$('#app');if(RM)return;p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge');clearTimeout(toTop.t);toTop.t=setTimeout(()=>p.classList.remove('nudge'),380);return}
  window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function segTip(t,e){document.querySelectorAll('.stip').forEach(x=>x.remove());document.querySelectorAll('.seg.hi,.don.dim').forEach(x=>x.classList.remove('hi','dim'));
@@ -698,7 +705,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  case'theme':{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark';try{localStorage.setItem('tp_theme',r.dataset.theme)}catch(e){}setAc(S.meta.color)}}});
 render();
 function navFix(sc){const n=$('#nav'),a=n.querySelector('.on'),i=$('nav .ind');n.scrollLeft=sc||0;if(a&&i){i.style.width=a.offsetWidth+'px';i.style.transform='translateX('+(a.offsetLeft-n.scrollLeft)+'px)'}}
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a.ghost');if(!t||t.disabled)return;const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.4,s=document.createElement('span');s.className='rip';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';t.append(s);setTimeout(()=>s.remove(),420);if(e.pointerType==='touch'&&navigator.vibrate)navigator.vibrate(5)},{passive:true});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a.ghost');if(!t||t.disabled||t.matches('#nav .on'))return;const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.4,s=document.createElement('span');s.className='rip';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';t.append(s);setTimeout(()=>s.remove(),420);if(e.pointerType==='touch'&&navigator.vibrate)navigator.vibrate(5)},{passive:true});
 addEventListener('resize',()=>navFix($('#nav').scrollLeft));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>navFix($('#nav').scrollLeft));
 bar();dragInit();ptrInit();
 $('#nav').addEventListener('scroll',()=>{const a=$('#nav .on'),i=$('nav .ind');if(a&&i){i.style.transition='none';i.style.transform='translateX('+(a.offsetLeft-$('#nav').scrollLeft)+'px)';clearTimeout(nt);nt=setTimeout(()=>{i.style.transition=''},150)}},{passive:true});
