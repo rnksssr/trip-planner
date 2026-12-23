@@ -1,6 +1,14 @@
-const V='trip-v22',A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(A)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
- if(u.origin===location.origin||/(^|\.)gstatic\.com$|fonts\.googleapis\.com$/.test(u.hostname)){
-  e.respondWith(fetch(r).then(x=>{if(x.ok){const c=x.clone();caches.open(V).then(h=>h.put(r,c))}return x}).catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))))}});
+/* v23: open instantly from cache, refresh in background; libraries/fonts are kept across versions */
+const V='trip-v23',L='trip-lib-1',A=['./','config.js','manifest.webmanifest','favicon.png','icon-192.png','apple-touch-icon.png'],
+F='https://www.gstatic.com/firebasejs/10.12.2/',LIB=['firebase-app-compat.js','firebase-firestore-compat.js','firebase-auth-compat.js'].map(x=>F+x);
+self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(A.map(u=>new Request(u,{cache:'reload'})));
+ const l=await caches.open(L);await Promise.all(LIB.map(async u=>{if(!await l.match(u))await l.add(new Request(u,{mode:'cors'})).catch(()=>{})}));await self.skipWaiting()})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V&&k!==L&&k.startsWith('trip-'))await caches.delete(k);await self.clients.claim()})())});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+ if(u.hostname==='www.gstatic.com'||u.hostname==='fonts.gstatic.com'){ // versioned files: cache first
+  e.respondWith(caches.open(L).then(async c=>{const m=await c.match(r.url);if(m)return m;const x=await fetch(r);if(x.ok)c.put(r.url,x.clone());return x}));return}
+ const own=u.origin===location.origin;if(!own&&u.hostname!=='fonts.googleapis.com')return;
+ const key=r.mode==='navigate'?'./':r; // app files: cache now, update in background
+ e.respondWith(caches.open(own?V:L).then(async c=>{const m=await c.match(key,{ignoreSearch:own});
+  const n=fetch(r.mode==='navigate'?new Request(r.url,{cache:'no-cache',credentials:'same-origin'}):own?new Request(r,{cache:'no-cache'}):r).then(async x=>{if(x.ok)await c.put(key,x.clone());return x});
+  if(m){e.waitUntil(n.catch(()=>{}));return m}return n}))});
