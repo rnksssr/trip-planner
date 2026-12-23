@@ -225,7 +225,7 @@ input[type=datetime-local],input[type=date],input[type=time]{-webkit-appearance:
 
 /* ===== fx v20 ===== */
 /* view transitions: header & dock stay put, content slides/blur-morphs */
-header{view-transition-name:hdr}nav{view-transition-name:dock}#trips{view-transition-name:trips}#app{view-transition-name:app}
+.vt header{view-transition-name:hdr}.vt nav{view-transition-name:dock}.vt #trips{view-transition-name:trips}.vt #app{view-transition-name:app}
 ::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(app){animation:vtOut .2s ease-in both}
 ::view-transition-new(app){animation:vtIn .38s cubic-bezier(.16,1,.3,1) both}
@@ -300,7 +300,6 @@ input[type=checkbox]{position:relative}
 .sth{display:flex;align-items:center;gap:7px;font-size:13.5px}.sth i{width:10px;height:10px;border-radius:50%;background:var(--cc);box-shadow:0 0 8px var(--cc)}
 .stv{font-size:22px;font-weight:700;margin:4px 0 2px;color:var(--cc)}.stp{font-size:12.5px;color:var(--mu)}.stp span{font-weight:700;color:var(--tx)}
 #nav b.lift{animation:lift .5s cubic-bezier(.3,.7,.3,1)}@keyframes lift{35%{transform:translateY(-7px) scale(1.14)}65%{transform:translateY(1.5px) scale(.97)}}
-#app.land{animation:land .46s cubic-bezier(.3,.7,.3,1)}@keyframes land{30%{transform:translateY(9px)}68%{transform:translateY(-2.5px)}}
 </style></head><body>
 <header><i class="hbg"></i><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
@@ -629,7 +628,7 @@ set(){const m=S.meta;return`<div class="card"><h3>⚙️ ตั้งค่า�
 
 /* ---- fx v20: transitions & micro-interactions ---- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let FXON=false,FXK=null;
-function vt(fn,dir){if(RM||!document.startViewTransition){fn();return}document.documentElement.dataset.dir=dir||'';try{const v=document.startViewTransition(()=>{fn()});v.finished.finally(()=>{document.documentElement.dataset.dir=''})}catch(e){fn()}}
+function vt(fn,dir){if(RM||!document.startViewTransition){fn();return}const H=document.documentElement;H.dataset.dir=dir||'';H.classList.add('vt');vt.n=(vt.n||0)+1;const me=vt.n;try{const v=document.startViewTransition(()=>{fn()});v.finished.catch(()=>{}).finally(()=>{if(vt.n===me){H.dataset.dir='';H.classList.remove('vt')}})}catch(e){H.classList.remove('vt');fn()}}
 const fxKey=el=>el.className.replace(/\bfx-\S+/g,'')+'|'+(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,160)+'|'+[...el.querySelectorAll('[data-id]')].map(x=>x.dataset.id).join(',');
 const FXSEL='#app .mini,#app .card,#app .th,#app .it,#app .sxd,#app .mem';
 function fxBefore(){if(RM)return null;const m=new Map();document.querySelectorAll(FXSEL).forEach(el=>{const k=fxKey(el);m.set(k,(m.get(k)||0)+1)});return m}
@@ -647,13 +646,9 @@ document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)retu
  if(ty==='checkbox'&&t.checked&&!RM){t.classList.add('fx-tick');const m=t.closest('.mini');if(m)m.classList.add('fx-done')}
  if(!dt){pend=true;kick(ty==='checkbox'?420:220)}});
 document.addEventListener('input',e=>{if(e.target.id=='fa'||e.target.id=='fc'){const a=+$('#fa').value||0,c=$('#fc').value;$('#fr').textContent='฿'+fm(a*rate(c))}});
-/* tap the current tab again: glide to the top, then a soft landing bounce */
-let topR=0;function toTop(btn){cancelAnimationFrame(topR);const y0=window.scrollY,b=btn&&btn.querySelector('b'),app=$('#app');
- const again=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);el.addEventListener('animationend',()=>el.classList.remove(c),{once:true})};
- again(b,'lift');navCenter();if(RM){window.scrollTo(0,0);return}if(y0<4){again(app,'land');return}
- const T=Math.min(780,360+y0*.16),t0=performance.now(),ease=x=>1-Math.pow(1-x,4);let stop=false;const halt=()=>{stop=true},ev=['touchstart','wheel'];ev.forEach(n=>addEventListener(n,halt,{passive:true,once:true}));
- const end=()=>ev.forEach(n=>removeEventListener(n,halt));
- const step=now=>{if(stop){end();return}const x=Math.min(1,Math.max(0,(now-t0)/T)),y=y0*(1-ease(x));window.scrollTo(0,y<1?0:y);if(x<1&&y>=1)topR=requestAnimationFrame(step);else{end();again(app,'land')}};topR=requestAnimationFrame(step)}
+/* tap the current tab again: the browser's own smooth scroll (keeps long pages painted on iPhone) */
+function toTop(btn){const b=btn&&btn.querySelector('b');if(b){b.classList.remove('lift');void b.offsetWidth;b.classList.add('lift');b.addEventListener('animationend',()=>b.classList.remove('lift'),{once:true})}
+ window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function segTip(t,e){document.querySelectorAll('.stip').forEach(x=>x.remove());document.querySelectorAll('.seg.hi,.don.dim').forEach(x=>x.classList.remove('hi','dim'));
  if(!t)return;const d=t.dataset,k=+d.k,v=+d.v,tt=+d.t,c=CATS[k],bud=+S.meta.budget||0,n=S.budget.filter(x=>normCat(x.cat)===c).length;
  const sg=document.querySelector('.seg[data-k="'+k+'"]');if(sg){sg.classList.add('hi');const dn=sg.closest('.don');if(dn)dn.classList.add('dim')}

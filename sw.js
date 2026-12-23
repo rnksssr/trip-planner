@@ -1,5 +1,5 @@
-/* v24: open instantly from cache, refresh in background; libraries/fonts are kept across versions */
-const V='trip-v24',L='trip-lib-1',A=['./','config.js','manifest.webmanifest','favicon.png','icon-192.png','apple-touch-icon.png'],
+/* v25: open instantly from cache, refresh in background; libraries/fonts are kept across versions */
+const V='trip-v25',L='trip-lib-1',A=['./','config.js','manifest.webmanifest','favicon.png','icon-192.png','apple-touch-icon.png'],
 F='https://www.gstatic.com/firebasejs/10.12.2/',LIB=['firebase-app-compat.js','firebase-firestore-compat.js','firebase-auth-compat.js'].map(x=>F+x);
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(A.map(u=>new Request(u,{cache:'reload'})));
  const l=await caches.open(L);await Promise.all(LIB.map(async u=>{if(!await l.match(u))await l.add(new Request(u,{mode:'cors'})).catch(()=>{})}));await self.skipWaiting()})())});
