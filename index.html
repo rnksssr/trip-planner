@@ -299,6 +299,8 @@ input[type=checkbox]{position:relative}
 @keyframes stIn{from{opacity:0;transform:translateY(8px) scale(.9);filter:blur(4px)}}
 .sth{display:flex;align-items:center;gap:7px;font-size:13.5px}.sth i{width:10px;height:10px;border-radius:50%;background:var(--cc);box-shadow:0 0 8px var(--cc)}
 .stv{font-size:22px;font-weight:700;margin:4px 0 2px;color:var(--cc)}.stp{font-size:12.5px;color:var(--mu)}.stp span{font-weight:700;color:var(--tx)}
+#nav b.lift{animation:lift .5s cubic-bezier(.3,.7,.3,1)}@keyframes lift{35%{transform:translateY(-7px) scale(1.14)}65%{transform:translateY(1.5px) scale(.97)}}
+#app.land{animation:land .46s cubic-bezier(.3,.7,.3,1)}@keyframes land{30%{transform:translateY(9px)}68%{transform:translateY(-2.5px)}}
 </style></head><body>
 <header><i class="hbg"></i><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
@@ -645,6 +647,13 @@ document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)retu
  if(ty==='checkbox'&&t.checked&&!RM){t.classList.add('fx-tick');const m=t.closest('.mini');if(m)m.classList.add('fx-done')}
  if(!dt){pend=true;kick(ty==='checkbox'?420:220)}});
 document.addEventListener('input',e=>{if(e.target.id=='fa'||e.target.id=='fc'){const a=+$('#fa').value||0,c=$('#fc').value;$('#fr').textContent='฿'+fm(a*rate(c))}});
+/* tap the current tab again: glide to the top, then a soft landing bounce */
+let topR=0;function toTop(btn){cancelAnimationFrame(topR);const y0=window.scrollY,b=btn&&btn.querySelector('b'),app=$('#app');
+ const again=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);el.addEventListener('animationend',()=>el.classList.remove(c),{once:true})};
+ again(b,'lift');navCenter();if(RM){window.scrollTo(0,0);return}if(y0<4){again(app,'land');return}
+ const T=Math.min(780,360+y0*.16),t0=performance.now(),ease=x=>1-Math.pow(1-x,4);let stop=false;const halt=()=>{stop=true},ev=['touchstart','wheel'];ev.forEach(n=>addEventListener(n,halt,{passive:true,once:true}));
+ const end=()=>ev.forEach(n=>removeEventListener(n,halt));
+ const step=now=>{if(stop){end();return}const x=Math.min(1,Math.max(0,(now-t0)/T)),y=y0*(1-ease(x));window.scrollTo(0,y<1?0:y);if(x<1&&y>=1)topR=requestAnimationFrame(step);else{end();again(app,'land')}};topR=requestAnimationFrame(step)}
 function segTip(t,e){document.querySelectorAll('.stip').forEach(x=>x.remove());document.querySelectorAll('.seg.hi,.don.dim').forEach(x=>x.classList.remove('hi','dim'));
  if(!t)return;const d=t.dataset,k=+d.k,v=+d.v,tt=+d.t,c=CATS[k],bud=+S.meta.budget||0,n=S.budget.filter(x=>normCat(x.cat)===c).length;
  const sg=document.querySelector('.seg[data-k="'+k+'"]');if(sg){sg.classList.add('hi');const dn=sg.closest('.don');if(dn)dn.classList.add('dim')}
@@ -653,7 +662,7 @@ function segTip(t,e){document.querySelectorAll('.stip').forEach(x=>x.remove());d
  document.body.append(el);const w=el.offsetWidth,h=el.offsetHeight,x=e.clientX,y=e.clientY;let L=x+14,T=y-h-14;if(L+w>innerWidth-10)L=x-w-14;if(L<10)L=10;if(T<10)T=y+18;el.style.left=L+'px';el.style.top=T+'px';
  clearTimeout(segTip.tm);segTip.tm=setTimeout(()=>segTip(null),4000)}
 addEventListener('scroll',()=>{if(document.querySelector('.stip'))segTip(null)},{passive:true});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t||t.dataset.a!=='seg')segTip(null);if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab)return;tab=d.tab;render();const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter();return}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t||t.dataset.a!=='seg')segTip(null);if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab){toTop(t);return}tab=d.tab;render();const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter();return}
  const[o,k]=d.p?path(d.p):[],i=+d.i,top=d.p?d.p.split('.')[0]:'';
  switch(d.a){case'add':o[k].push(T[d.t]());if(d.t=='day'&&S.plan.length>1){const l=S.plan[S.plan.length-2].date;if(l){const x=new Date(l);x.setDate(x.getDate()+1);S.plan[S.plan.length-1].date=x.toISOString().slice(0,10)}}save(top);break;
  case'del':{const key=d.p+'.'+i;if(pd===key){pd=null;fxOut(t.closest('.mini,.card,.it,.row,.sxd'),()=>{o[k].splice(i,1);save(top)})}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
