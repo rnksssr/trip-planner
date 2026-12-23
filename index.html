@@ -300,6 +300,8 @@ input[type=checkbox]{position:relative}
 .sth{display:flex;align-items:center;gap:7px;font-size:13.5px}.sth i{width:10px;height:10px;border-radius:50%;background:var(--cc);box-shadow:0 0 8px var(--cc)}
 .stv{font-size:22px;font-weight:700;margin:4px 0 2px;color:var(--cc)}.stp{font-size:12.5px;color:var(--mu)}.stp span{font-weight:700;color:var(--tx)}
 #nav b.lift{animation:lift .5s cubic-bezier(.3,.7,.3,1)}@keyframes lift{35%{transform:translateY(-7px) scale(1.14)}65%{transform:translateY(1.5px) scale(.97)}}
+/* already at top: one soft nudge. Uses "top", not transform, so iPhone does not turn the page into one big layer */
+#app{position:relative}#app.nudge{animation:nudge .34s}@keyframes nudge{0%{top:0;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{top:9px;animation-timing-function:cubic-bezier(.4,0,.2,1)}100%{top:0}}
 </style></head><body>
 <header><i class="hbg"></i><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
@@ -648,6 +650,7 @@ document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)retu
 document.addEventListener('input',e=>{if(e.target.id=='fa'||e.target.id=='fc'){const a=+$('#fa').value||0,c=$('#fc').value;$('#fr').textContent='฿'+fm(a*rate(c))}});
 /* tap the current tab again: the browser's own smooth scroll (keeps long pages painted on iPhone) */
 function toTop(btn){const b=btn&&btn.querySelector('b');if(b){b.classList.remove('lift');void b.offsetWidth;b.classList.add('lift');b.addEventListener('animationend',()=>b.classList.remove('lift'),{once:true})}
+ if(window.scrollY<4){const p=$('#app');if(RM)return;p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge');clearTimeout(toTop.t);toTop.t=setTimeout(()=>p.classList.remove('nudge'),380);return}
  window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function segTip(t,e){document.querySelectorAll('.stip').forEach(x=>x.remove());document.querySelectorAll('.seg.hi,.don.dim').forEach(x=>x.classList.remove('hi','dim'));
  if(!t)return;const d=t.dataset,k=+d.k,v=+d.v,tt=+d.t,c=CATS[k],bud=+S.meta.budget||0,n=S.budget.filter(x=>normCat(x.cat)===c).length;
