@@ -350,8 +350,14 @@ nav{background:color-mix(in srgb,var(--card) 90%,transparent)}
 
 /* ===== v29 swipe: sideways moves belong to the app, the browser keeps up/down and pinch ===== */
 html{touch-action:pan-y pinch-zoom}
-.swp{position:fixed;z-index:70;pointer-events:none;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 84px);padding:12px 18px;border-radius:22px;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:0 10px 30px #0000002e;font-size:15px;line-height:1.35;font-weight:600;opacity:0;will-change:transform,opacity}
-.swp.n{right:12px}.swp.p{left:12px}.swp .i{width:21px;height:21px;flex:none;color:var(--ac)}.swp.go{background:var(--grad);color:var(--on);border-color:transparent}.swp.go .i{color:inherit}.swp.bye{opacity:0!important;transition:opacity .16s}
+/* the page follows the finger; its neighbour lives in a clipped layer beside it, below the status bar and the dock */
+.pgv{position:fixed;inset:0;overflow:hidden;z-index:1;pointer-events:none}.pgi{position:absolute;inset:0;will-change:transform}
+.pgi>.wrap{position:absolute;left:0;right:0}.pgi>header{position:absolute;margin:0}
+#app.mv,header.mv{will-change:transform}
+/* a page sliding out to the right must not widen the document, or Android zooms out for a moment */
+@supports(overflow-x:clip){html{overflow-x:hidden}body{overflow-x:clip}}
+/* a trip shown beside another one keeps its own colour */
+.tone{--ac2:color-mix(in srgb,var(--ac) 52%,#8b5cf6);--ac3:color-mix(in srgb,var(--ac) 60%,#ff6ab0);--grad:linear-gradient(135deg,var(--ac),var(--ac2));--glow:0 8px 22px color-mix(in srgb,var(--ac) 38%,transparent);--sc:color-mix(in srgb,var(--ac) 14%,#07060b);--soft:color-mix(in srgb,var(--ac) 11%,transparent)}
 </style></head><body>
 <header><i class="hbg"></i><span class="big" id="em"></span><h1 id="ti"></h1><span id="me"></span><button class="ghost" data-a="set">ico:gear</button><span id="st"></span></header>
 <div id="bar"></div><div id="trips"></div><div class="wrap" id="app"></div>
@@ -372,7 +378,7 @@ const docId=k=>k==='trips'||k==='feedback'?k:(cur==='t1'?k:cur+'_'+k);
 try{FBK=JSON.parse(localStorage.getItem('tp_feedback')||'[]')}catch(e){}
 function loadTrip(){S=JSON.parse(JSON.stringify(DEF));KEYS.forEach(k=>{try{const v=localStorage.getItem('tp_'+docId(k));if(v)S[k]=JSON.parse(v)}catch(e){}})}
 loadTrip();
-function switchTrip(id){cur=id;try{localStorage.setItem('tp_cur',id)}catch(e){}loadTrip();sub(true);render()}
+function switchTrip(id,late){cur=id;try{localStorage.setItem('tp_cur',id)}catch(e){}loadTrip();clearTimeout(subT);if(late)subT=setTimeout(()=>sub(true),late);else sub(true);render()}
 function chips(){const sg=JSON.stringify([TR.map(t=>[t.id,t.title,t.emoji,t.end]),cur]);if(sg===CSIG)return;CSIG=sg;$('#trips').innerHTML=ic(TR.filter(t=>!t.end||t.id===cur).map(t=>`<button class="chipb${t.id===cur?' on':''}" data-a="trip" data-id="${esc(t.id)}">${esc(t.emoji)} ${esc(t.title)}${t.end?' 🏁':''}</button>`).join('')+`<button class="chipb add" data-a="newtrip">＋ ทริปใหม่</button>`)}
 function softRender(){pend=true;kick(40)}
 
@@ -438,7 +444,7 @@ function applyLocal(id,v){try{localStorage.setItem('tp_'+id,J(v))}catch(e){}cons
  else if(k==='feedback'){if(J(FBK)!==J(v)){FBK=v;softRender()}}else if(J(S[k])!==J(v)){S[k]=v;softRender()}}
 let SYNC={rx:0,tx:0,err:''},LC={},HN=0,RQ=new Map(),qT=null,RV={};
 /* remote data waits while someone is typing, dragging, confirming a delete, uploading or routing */
-const HOLD=()=>HN>0||pd!==null||!!DR||!!(SWP&&SWP.h)||EDITING();
+const HOLD=()=>HN>0||pd!==null||!!DR||!!(SWP&&SWP.h)||!!SLD||EDITING();
 function defer(k,id,ex,d){RQ.set(id,[k,id,ex,d]);clearTimeout(qT);qT=setTimeout(drain,300)}
 function drain(){if(!RQ.size)return;if(HOLD()){clearTimeout(qT);qT=setTimeout(drain,300);return}const a=[...RQ.values()];RQ.clear();a.forEach(x=>onRemote(...x))}
 function onRemote(k,id,ex,d){if(id!==docId(k)&&k!=='trips'&&k!=='feedback')return;SYNC.rx=Date.now();
@@ -520,9 +526,9 @@ const PAL=[['#6bcb8b','เขียวมรกต'],['#68c3c9','ฟ้าโม
 const CCOL=['#5da9f0','#a78bda','#f2a65a','#68c3c9','#e8668c','#6bcb8b','#9a95a8'];
 const normCat=c=>/เครื่องบิน|ตั๋วเครื่อง|✈/.test(c)?CATS[0]:/ที่พัก/.test(c)?CATS[1]:/อาหาร|กิน/.test(c)?CATS[2]:/รถ|เดินทาง/.test(c)?CATS[3]:/ช้อป/.test(c)?CATS[4]:/กิจกรรม|ตั๋ว/.test(c)?CATS[5]:CATS[6];
 const clab=c=>c.indexOf(' ')>0?c.slice(c.indexOf(' ')+1):c,cico=c=>c.indexOf(' ')>0?c.slice(0,c.indexOf(' ')):'💳';
-const wait=ms=>new Promise(r=>setTimeout(r,ms));let lastGeo=0,lastSync=Date.now(),DR=null,SWP=null,lastDragEnd=0,dragY=0,nt=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let lastGeo=0,lastSync=Date.now(),DR=null,SWP=null,SLD=null,PRE=null,subT=0,lastDragEnd=0,dragY=0,nt=null;
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)}
-function setAc(c){let h=String(c||'#e11d74').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);let L=(.299*r+.587*g+.114*b)/255;const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;let ac=c;if(dk&&L<.3){ac='#d9d9e6';L=.85}R.style.setProperty('--ac',ac);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=ac;R.style.setProperty('--on',L>.62?'#17141f':'#fff')}
+function setAc(c,box){let h=String(c||'#e11d74').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);let L=(.299*r+.587*g+.114*b)/255;const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;let ac=c;if(dk&&L<.3){ac='#d9d9e6';L=.85}if(box){box.style.setProperty('--ac',ac);box.style.setProperty('--on',L>.62?'#17141f':'#fff');return}R.style.setProperty('--ac',ac);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=ac;R.style.setProperty('--on',L>.62?'#17141f':'#fff')}
 function gmParse(t){try{t=String(t||'').trim();const m=t.match(/https?:\/\/[^\s]+/);if(!m)return null;const u=m[0],url=new URL(u),rest=t.replace(u,'').split('\n').map(x=>x.trim()).filter(Boolean);let n=null,lat,lng;
  const c=u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(c){lat=+c[1];lng=+c[2]}
  if(/(^|\.)(goo\.gl|g\.co)$/.test(url.hostname)||/maps\.app\.goo\.gl/.test(url.hostname)){return rest.length?{name:rest[0],url:u}:{short:true}}
@@ -588,35 +594,53 @@ function dragInit(){document.addEventListener('pointerdown',e=>{if(e.button>0)re
  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);document.addEventListener('contextmenu',e=>{if(DR)e.preventDefault()})}
 function goTab(k){tab=k;render();const pb=$('#nav .on b');if(pb)pb.classList.add('pop');navCenter()}
 /* swipe sideways: while the trip names are on screen the top half changes the trip and the bottom half changes the menu;
-   once they have scrolled away the whole screen changes the menu. The page itself does not move (long pages can blank on iPhone), a label shows where you will land. */
+   once they have scrolled away the whole screen changes the menu. The page moves with the finger and the next one follows it in. */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),APPW=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const topInset=()=>parseFloat(getComputedStyle(document.body,'::before').height)||0;
 const tripsSeen=()=>{const c=$('#trips .chipb');if(!c)return false;const r=c.getBoundingClientRect();return r.top+r.height/2>topInset()};
 const TABY={};let swpAt=0;
-function swipeInit(){const NEED=64;
- const drop=()=>{const w=SWP;SWP=null;if(!w)return;clearTimeout(w.t);if(w.el){const e=w.el;e.classList.add('bye');setTimeout(()=>e.remove(),180)}};
- /* where would this direction lead? */
- const target=(kind,dir)=>{if(kind==='trip'){const L=TR.filter(t=>!t.end||t.id===cur),t=L[L.findIndex(x=>x.id===cur)+dir];return t?{id:t.id,h:esc(t.emoji)+' <span>'+esc(t.title)+'</span>'}:null}
-  const i=TABS.findIndex(t=>t[0]===tab),t=i<0?null:TABS[i+dir];return t?{id:t[0],h:t[1]+' <span>'+t[2]+'</span>'}:null};
- const label=w=>{const p=Math.min(1,(Math.abs(w.dx)-12)/(NEED-12)),dir=w.dx<0?1:-1;if(w.dir!==dir){w.dir=dir;w.to=target(w.kind,dir);if(w.el)w.el.remove();w.el=null;
-   if(w.to){const e=document.createElement('div');e.className='swp '+(dir>0?'n':'p');e.setAttribute('aria-hidden','true');e.innerHTML=ic(w.to.h);document.body.append(e);w.el=e;const h=e.offsetHeight;e.style.top=Math.max(topInset()+12,Math.min(innerHeight-120-h,w.y-h/2))+'px'}}
-  if(!w.el)return;w.el.style.opacity=Math.max(0,p);w.el.style.transform=RM?'':'translateX('+(1-Math.max(0,p))*dir*46+'px)';const go=p>=1;if(go!==w.go){w.go=go;w.el.classList.toggle('go',go);if(go&&navigator.vibrate)navigator.vibrate(8)}};
- document.addEventListener('touchstart',e=>{drop();if(e.touches.length>1||!ME.name)return;const t=e.target,p=e.touches[0],a=document.activeElement;
+function swipeInit(){const NEED=80,EASE='cubic-bezier(.22,.8,.26,1)',mv=(e,x)=>{e.style.transform=x===null?'':'translate3d('+x+'px,0,0)'};
+ const next=(kind,dir)=>{if(kind==='trip'){const L=TR.filter(t=>!t.end||t.id===cur);return(L[L.findIndex(x=>x.id===cur)+dir]||{}).id}const i=TABS.findIndex(t=>t[0]===tab);return i<0?undefined:(TABS[i+dir]||[])[0]};
+ /* a clipped layer holding one page (and, for trips, its header) at the height it has or will have on screen */
+ const layer=(top,meta)=>{const o=document.createElement('div'),n=document.createElement('div'),g=document.createElement('div');o.className='pgv';o.setAttribute('aria-hidden','true');n.className='pgi';g.className='wrap';g.style.top=top+'px';
+  if(meta){n.classList.add('tone');setAc(meta.color,n);const H=$('header'),r=H.getBoundingClientRect(),c=H.cloneNode(true);c.classList.remove('mv');c.style.cssText='top:'+r.top+'px;left:'+(r.left-(SWP&&SWP.d||0))+'px;width:'+r.width+'px';c.querySelector('#em').innerHTML=ic(esc(meta.emoji));c.querySelector('#ti').textContent=meta.title;n.append(c)}
+  n.append(g);o.append(n);return{o,n,g}};
+ const sameBeat=(a,b)=>{try{const p=a.querySelector('.hbg').getAnimations()[0],q=b.querySelector('.hbg').getAnimations()[0];if(p&&q)q.currentTime=p.currentTime}catch(e){}};
+ /* build the neighbour the finger is heading to */
+ const build=(w,dir)=>{if(w.v[dir])return w.v[dir];const id=next(w.kind,dir),v=w.v[dir]={id};if(id===undefined)return v;const base=window.scrollY+w.top;let h,m=null;
+  if(w.kind==='trip'){const c0=cur,s0=S;cur=id;try{loadTrip();h=V[tab]();m=S.meta}finally{cur=c0;S=s0}}else h=V[id]();
+  const L=layer(w.top,m);Object.assign(v,L);L.g.innerHTML=ic(h);mv(L.n,dir*w.W);document.body.append(L.o);if(m)sameBeat($('header'),L.n);
+  v.y=window.scrollY;v.h=L.g.offsetHeight;v.f=innerHeight-base-(document.body.getBoundingClientRect().bottom-w.A.getBoundingClientRect().bottom);if(w.deep){const first=base-topInset()-8,last=v.h-v.f;v.y=Math.max(first,Math.min(TABY[cur+id]||0,last));L.g.style.top=base-v.y+'px'}
+  loadThumbs();return v};
+ const parts=w=>w.kind==='trip'?[w.A,$('header')]:[w.A];
+ const draw=w=>{const x=w.px-w.lx,dir=x<0?1:-1,v=w.v[dir];if(x&&!v&&!w.b)w.b=setTimeout(()=>{w.b=0;if(SWP===w){build(w,w.px<w.lx?1:-1);draw(w)}},0);
+  w.d=v&&v.id===undefined?x*.24:x;parts(w).forEach(e=>mv(e,w.d));for(const k of[1,-1]){const q=w.v[k];if(q&&q.n)mv(q.n,k===dir?w.d+k*w.W:k*w.W)}};
+ /* let everything glide to its place, then clear up */
+ const glide=(list,ms,kill)=>{const T=SLD={end(){if(SLD!==T)return;SLD=null;clearTimeout(T.t);list.forEach(([e])=>{e.style.transition='';mv(e,null);e.classList.remove('mv')});kill.forEach(e=>e.remove())}};
+  void document.body.offsetWidth;list.forEach(([e,x])=>{e.style.transition='transform '+ms+'ms '+EASE;mv(e,x)});T.t=setTimeout(T.end,ms+30)};
+ const layers=w=>[1,-1].map(k=>w.v[k]).filter(v=>v&&v.o);
+ const back=w=>{SWP=null;clearTimeout(w.t);clearTimeout(w.b);if(!w.h)return;glide([...parts(w).map(e=>[e,0]),...[1,-1].filter(k=>w.v[k]&&w.v[k].n).map(k=>[w.v[k].n,k*w.W])],RM?0:220,layers(w).map(v=>v.o))};
+ const go=(w,dir,speed)=>{const v=build(w,dir),old=S.meta,trip=w.kind==='trip',H=$('header');clearTimeout(w.t);clearTimeout(w.b);const f=document.activeElement,typed=EDITING();keepTyped();if(f&&f!==document.body&&f.blur)f.blur();
+  if(w.deep)TABY[cur+tab]=window.scrollY;const A=w.A,out=layer(w.top,trip?old:null),kids=[...A.childNodes],need=v.y+v.f; // need = the height that lets the page sit at v.y
+  /* the page is never empty or shorter in between: the browser would jump to the top */
+  A.style.minHeight=Math.max(A.offsetHeight,need)+'px';A.replaceChildren(...v.g.childNodes);out.g.append(...kids);mv(out.n,w.d);document.body.append(out.o);if(trip)sameBeat(H,out.n);
+  SWP=null;FXON=false;PRE=true;layers(w).forEach(q=>q.o.remove());const ms=RM?0:Math.round(Math.max(150,Math.min(280,(w.W-Math.abs(w.d))/Math.max(speed,1.1))));SLD={end(){SLD=null}};
+  if(trip){switchTrip(v.id,ms+60);chipCenter()}else goTab(v.id);
+  if(Math.abs(window.scrollY-v.y)>1)window.scrollTo(0,v.y);A.style.minHeight=v.y>0&&need>v.h?need+'px':''; // a short page may not pull the trip names back into view
+  parts(w).forEach(e=>mv(e,w.d+dir*w.W));glide([...parts(w).map(e=>[e,0]),[out.n,-dir*w.W]],ms,[out.o]);if(typed)softRender()};
+ document.addEventListener('touchstart',e=>{if(SLD)SLD.end();if(SWP)back(SWP);if(e.touches.length>1||!ME.name)return;const t=e.target,p=e.touches[0],a=document.activeElement;
   if(!t.closest||t.closest('#trips,nav,.ov,.lb,.grip,input[type=range]')||document.querySelector('.ov,.lb'))return;
   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(date|time|datetime-local|checkbox|file|button)$/.test(a.type))return; // the keyboard is up
   if(!APPW&&(p.clientX<22||p.clientX>innerWidth-22))return; // the browser's own back/forward swipe
-  SWP={x:p.clientX,y:p.clientY,dx:0,dy:0,h:false,pts:[]}},{passive:true});
- document.addEventListener('touchmove',e=>{const w=SWP;if(!w)return;if(e.touches.length>1||(DR&&DR.on)){drop();return}const p=e.touches[0];w.dx=p.clientX-w.x;w.dy=p.clientY-w.y;
-  if(!w.h){const ax=Math.abs(w.dx),ay=Math.abs(w.dy);if(ax*ax+ay*ay<49)return;if(ax<ay*1.4){SWP=null;return}w.h=true;w.kind=tripsSeen()&&w.y<innerHeight/2?'trip':'tab';w.t=setTimeout(drop,8000)}
-  if(IOS&&e.cancelable)e.preventDefault();w.pts.push([e.timeStamp,p.clientX]);if(w.pts.length>6)w.pts.shift();if(!w.raf)w.raf=requestAnimationFrame(()=>{w.raf=0;if(SWP===w&&Math.abs(w.dx)>12)label(w)})},{passive:!IOS});
- document.addEventListener('touchcancel',drop,{passive:true});
- document.addEventListener('touchend',e=>{const w=SWP;if(!w)return;if(!w.h){SWP=null;return}
-  const ax=Math.abs(w.dx),dir=w.dx<0?1:-1,q=w.pts,a=q[0],z=q[q.length-1],v=a&&z&&z[0]>a[0]?(z[1]-a[1])/(z[0]-a[0])*-dir:0,to=target(w.kind,dir),ok=to&&ax>Math.abs(w.dy)&&v>-.25&&(ax>=NEED||(ax>=30&&v>.35));
-  if(ok&&w.el)w.el.classList.add('go');drop();if(!ok)return;swpAt=Date.now();keepTyped();const f=document.activeElement;if(f&&f!==document.body&&f.blur)f.blur();FXON=false;
-  if(w.kind==='trip'){switchTrip(to.id);chipCenter();return}
-  /* menu changed far down a page: open the next one at its beginning, or where it was left, with the trip names still out of sight */
-  const deep=!tripsSeen();TABY[cur+tab]=window.scrollY;goTab(to.id);
-  if(deep){const s=window.scrollY+$('#app').getBoundingClientRect().top-topInset()-8;window.scrollTo(0,Math.max(s,TABY[cur+tab]||0))}},{passive:true});
+  SWP={x:p.clientX,y:p.clientY,dx:0,dy:0,h:false,pts:[],v:{},d:0}},{passive:true});
+ document.addEventListener('touchmove',e=>{const w=SWP;if(!w)return;if(e.touches.length>1||(DR&&DR.on)){back(w);return}const p=e.touches[0];w.dx=p.clientX-w.x;w.dy=p.clientY-w.y;w.px=p.clientX;
+  if(!w.h){const ax=Math.abs(w.dx),ay=Math.abs(w.dy);if(ax*ax+ay*ay<49)return;if(ax<ay*1.4){SWP=null;return}
+   const seen=tripsSeen();w.h=true;w.kind=seen&&w.y<innerHeight/2?'trip':'tab';w.deep=!seen;w.lx=p.clientX;w.W=innerWidth;w.A=$('#app');w.top=w.A.getBoundingClientRect().top;parts(w).forEach(x=>x.classList.add('mv'));segTip(null);w.t=setTimeout(()=>{if(SWP===w)back(w)},8000)}
+  if(IOS&&e.cancelable)e.preventDefault();w.pts.push([e.timeStamp,p.clientX]);if(w.pts.length>6)w.pts.shift();if(!w.raf)w.raf=requestAnimationFrame(()=>{w.raf=0;if(SWP===w)draw(w)})},{passive:!IOS});
+ document.addEventListener('touchcancel',()=>{if(SWP)back(SWP)},{passive:true});
+ document.addEventListener('touchend',()=>{const w=SWP;if(!w)return;if(!w.h){SWP=null;return}
+  const ax=Math.abs(w.dx),dir=w.dx<0?1:-1,q=w.pts,a=q[0],z=q[q.length-1],v=a&&z&&z[0]>a[0]?(z[1]-a[1])/(z[0]-a[0])*-dir:0;
+  if(next(w.kind,dir)!==undefined&&ax>Math.abs(w.dy)&&v>-.25&&(ax>=NEED||(ax>=30&&v>.35))){swpAt=Date.now();draw(w);go(w,dir,v)}else back(w)},{passive:true});
  document.addEventListener('click',e=>{if(Date.now()-swpAt<250){e.stopPropagation();e.preventDefault()}},true)}
 function chipCenter(){const n=$('#trips'),a=n.querySelector('.chipb.on');if(a)n.scrollTo({left:a.offsetLeft-(n.clientWidth-a.offsetWidth)/2,behavior:RM?'auto':'smooth'})}
 function ptrInit(){const p=$('#ptr');let y0=0,dy=0,on=false,busy=false;
@@ -790,7 +814,7 @@ function fxAfter(prev){if(!prev||!FXON)return;let n=0;document.querySelectorAll(
 function fxOut(el,fn){if(RM||!el){fn();return}HN++;const fn0=fn;fn=()=>{HN--;fn0()};const h=el.offsetHeight;el.style.setProperty('--h',h+'px');el.classList.add('fx-out');setTimeout(fn,260)}
 function render(){const fxp=FXON?fxBefore():null;const m=S.meta;setAc(m.color);$('#em').innerHTML=ic(esc(m.emoji));$('#me').innerHTML=ME.name?'<img src="'+AV[ME.k]+'" alt="">'+ME.name:'ยังไม่ได้เข้าสู่ระบบ';$('#ti').textContent=m.title;
  $('#st').textContent=live?'🟢 ซิงก์แล้ว':db?'⏳ กำลังเชื่อม':'📴 ในเครื่อง';
- const sc=$('#nav').scrollLeft;if(NT!==tab){NT=tab;$('#nav').innerHTML=ic(TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join(''))}paint($('#app'),ic(V[tab]()));bar();chips();navFix(sc);loadThumbs();if(tab==='mem')scanCov();if(tab==='book'||tab==='plan')prefetchBook();fxAfter(fxp);FXON=false}
+ const sc=$('#nav').scrollLeft;if(NT!==tab){NT=tab;$('#nav').innerHTML=ic(TABS.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join(''))}if(PRE)PRE=null;else paint($('#app'),ic(V[tab]()));bar();chips();navFix(sc);loadThumbs();if(tab==='mem')scanCov();if(tab==='book'||tab==='plan')prefetchBook();fxAfter(fxp);FXON=false}
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;const[o,k]=path(p),ty=t.type,dt=/^(date|time|datetime-local)$/.test(ty);
  o[k]=ty=='checkbox'?t.checked:t.dataset.n?(+t.value||0):t.value;
  if(p==='meta.title'||p==='meta.emoji'){const x=TR.find(y=>y.id===cur);if(x){x[k]=o[k];save('trips',true)}}
@@ -814,7 +838,7 @@ function segTip(t,e){document.querySelectorAll('.stip').forEach(x=>x.remove());d
  document.body.append(el);const w=el.offsetWidth,h=el.offsetHeight,x=e.clientX,y=e.clientY;let L=x+14,T=y-h-14;if(L+w>innerWidth-10)L=x-w-14;if(L<10)L=10;if(T<10)T=y+18;el.style.left=L+'px';el.style.top=T+'px';
  clearTimeout(segTip.tm);segTip.tm=setTimeout(()=>segTip(null),4000)}
 addEventListener('scroll',()=>{if(document.querySelector('.stip'))segTip(null)},{passive:true});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t||t.dataset.a!=='seg')segTip(null);if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab){toTop(t);return}goTab(d.tab);return}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t||t.dataset.a!=='seg')segTip(null);if(!t)return;const d=t.dataset;FXON=!d.tab&&d.a!=='trip'&&d.a!=='sumx';if(Date.now()-lastDragEnd<500&&(d.a==='trip'||t.closest('[data-dr]')))return;if(d.tab){if(d.tab===tab){toTop(t);return}$('#app').style.minHeight='';goTab(d.tab);return}
  const[o,k]=d.p?path(d.p):[],i=+d.i,top=d.p?d.p.split('.')[0]:'';
  switch(d.a){case'add':o[k].push(T[d.t]());if(d.t=='day'&&S.plan.length>1){const l=S.plan[S.plan.length-2].date;if(l){const x=new Date(l);x.setDate(x.getDate()+1);S.plan[S.plan.length-1].date=x.toISOString().slice(0,10)}}save(top);break;
  case'del':{const key=d.p+'.'+i;if(pd===key){pd=null;fxOut(t.closest('.mini,.card,.it,.row,.sxd'),()=>{o[k].splice(i,1);save(top)})}else{pd=key;t.textContent='ลบ?';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
@@ -846,7 +870,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  case'edit':{vt(()=>{o[k].ok=false;save(top)},'x');break}
  case'seg':segTip(t,e);break;
  case'sumx':vt(()=>{SUMX=!SUMX;render()},'x');break;
- case'trip':switchTrip(d.id);break;
+ case'trip':$('#app').style.minHeight='';switchTrip(d.id);break;
  case'newtrip':{const id='t'+Date.now().toString(36),m=JSON.parse(JSON.stringify(S.meta));TR.push({id,title:'ทริปใหม่',emoji:'🧳'});save('trips');switchTrip(id);S.meta={...m,title:'ทริปใหม่',emoji:'🧳',budget:0,city:'',startp:'',days:1};save('meta');tab='set';render();break}
  case'deltrip':{if(TR.length<2)break;if(pd==='trip'){pd=null;TR=TR.filter(x=>x.id!==cur);save('trips');switchTrip(TR[0].id)}else{pd='trip';t.textContent='แตะอีกครั้งเพื่อยืนยันลบทริปนี้';clearTimeout(pt);pt=setTimeout(()=>{pd=null;render()},3000)}break}
  case'commit':commit();break;
