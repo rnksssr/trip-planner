@@ -1,5 +1,5 @@
-/* v28: open instantly from cache, refresh in background; libraries, fonts and pictures are kept across versions */
-const V='trip-v28',L='trip-lib-1',G='trip-img-1',A=['./','config.js','manifest.webmanifest','favicon.png','icon-192.png','apple-touch-icon.png'],
+/* v29: open instantly from cache, refresh in background; libraries, fonts and pictures are kept across versions */
+const V='trip-v29',L='trip-lib-1',G='trip-img-1',A=['./','config.js','manifest.webmanifest','favicon.png','icon-192.png','apple-touch-icon.png'],
 F='https://www.gstatic.com/firebasejs/10.12.2/',LIB=['firebase-app-compat.js','firebase-firestore-compat.js','firebase-auth-compat.js'].map(x=>F+x),
 IMG=['window','viharn','chedi','doi','mistsea','sea','chiangdao','forest','khaoyai','lake','market','khaosoi','cafe','road','room','citynight'].flatMap(x=>['img/'+x+'.webp','img/s/'+x+'.webp']);
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(A.map(u=>new Request(u,{cache:'reload'})));
